@@ -4,7 +4,7 @@ import {useEffect,useState,useRef} from 'react';
 import {useRouter} from 'next/navigation';
 import type {FitnessPermission} from '@/lib/platform-fitness-permission';
 type Permission=FitnessPermission&{link?:string};
-export default function AccountData({deviceOrigin}:{deviceOrigin:string}){
+export default function AccountData({deviceOrigin}:{deviceOrigin:string|null}){
  const router=useRouter();
  const [permission,setPermission]=useState<Permission|null>(null),[age,setAge]=useState(''),[accept,setAccept]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const source=useRef<Window|null>(null),nonce=useRef('');
@@ -18,7 +18,7 @@ export default function AccountData({deviceOrigin}:{deviceOrigin:string}){
   try{const response=await fetch('/api/platform/fitness-data',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(action==='enable'?{action,ageGroup:age,accept}:{action})});const data=await response.json();if(!response.ok)throw Error(data.message);setPermission(data);}catch(e){setError(e instanceof Error?e.message:'Could not update settings.');}finally{setBusy(false);}
  }
  useEffect(()=>{
-  if(!permission?.allowed)return;
+  if(!permission?.allowed||!deviceOrigin)return;
   const opener=window.opener as Window|null;if(!opener)return;
   source.current=opener;nonce.current=crypto.randomUUID();
   const listener=async(event:MessageEvent)=>{
