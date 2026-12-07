@@ -44,7 +44,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
         <div className={styles.illustration} aria-hidden="true">
           <Image src="/images/welcome-v2/lifestyle.webp" alt="" width={941} height={518} unoptimized priority />
         </div>
-        <WelcomeTools fitcoachHref={fitcoachDeviceOrigin()} />
+        <WelcomeTools fitcoachHref={fitcoachDeviceOrigin() ?? '/tools/fitcoach'} />
         <WelcomeAuth next={next} error={query.error} focusAuth={query.auth === '1' || Boolean(query.error)} />
       </div>
     </main>

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/start-platform.mjs",
-    "prebuild": "node scripts/build-fitcoach-device.mjs",
+    "build:fitcoach-device": "node scripts/build-fitcoach-device.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",

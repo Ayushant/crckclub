@@ -77,7 +77,7 @@ export default async function HomeScreen() {
         </section>
         <section className="atk-tools-grid" aria-label="Your six tools">
           {tools.map(tool => (
-            <Link href={tool.art==='fitness'?fitcoachDeviceOrigin():tool.path} rel={tool.art==='fitness'?'noreferrer':undefined} prefetch={tool.art==='fitness'?false:undefined} key={tool.path} className={`atk-tools-card atk-tools-card--${tool.art}`} aria-label={`${tool.name}: ${tool.purpose} ${tool.status}. Open tool.`}>
+            <Link href={tool.art==='fitness'?(fitcoachDeviceOrigin() ?? tool.path):tool.path} rel={tool.art==='fitness'?'noreferrer':undefined} prefetch={tool.art==='fitness'?false:undefined} key={tool.path} className={`atk-tools-card atk-tools-card--${tool.art}`} aria-label={`${tool.name}: ${tool.purpose} ${tool.status}. Open tool.`}>
               <div className="atk-tools-card-copy">
                 <h2>{simpleEnglish(tool.name)}</h2>
                 <p><span className="atk-tools-desktop-copy">{tool.purpose}</span><span className="atk-tools-mobile-copy">{tool.mobilePurpose}</span></p>
