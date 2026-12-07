@@ -1,0 +1,21 @@
+import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import ts from 'typescript';
+const folder=path.resolve('.local/cricbuddy-v2'),baseline=path.resolve('.local/cricbuddy-discovery/cricket-latest'),output='integrations/cricbuddy-v2';fs.mkdirSync(output,{recursive:true});
+const git=args=>execFileSync('git',['-C',folder,...args],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
+const commit=git(['rev-parse','HEAD']).trim();if(commit!=='34f2917362dd29895ac6e127c1063523739bd03b')throw Error('Unexpected source baseline');
+git(['add','-N','tools/atkind-sso.mjs','tools/player-state.mjs','public/atkind-client.js','api/player-state.js','api/atkind/[action].js','supabase/migrations/20261206061315_cricbuddy_v2_authenticated_state.sql']);
+git(['add','-N','tools/dev-reload.mjs','tools/dev-reload-client.mjs']);
+git(['add','-N','tools/local-ai-control.mjs','tests/local-ai-control.test.mjs','tests/provider-accounting.test.mjs',...fs.readdirSync(path.join(folder,'supabase/migrations')).filter(f=>/cricbuddy_(controlled_ai|local_ai_service_scope|approved_providers|inworld_flash)\.sql$/.test(f)).map(f=>'supabase/migrations/'+f)]);
+const patch=git(['diff','--binary','HEAD']);
+if(/sb_secret_[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]{60,}/.test(patch))throw Error('Unexpected embedded credential in patch');
+fs.writeFileSync(output+'/approved-v2-sso.patch',patch);
+const digest=value=>createHash('sha256').update(value).digest('hex');
+const files=git(['ls-files','public']).trim().split('\n').filter(file=>!['public/app.js','public/auth.js','public/sw.js','public/atkind-client.js'].includes(file));
+const unchanged=files.map(file=>({file,sha256:digest(fs.readFileSync(path.join(folder,file))),unchanged:fs.readFileSync(path.join(folder,file)).equals(fs.readFileSync(path.join(baseline,file)))}));
+if(unchanged.some(file=>!file.unchanged))throw Error('An approved asset changed unexpectedly');
+function artwork(file){const code=fs.readFileSync(file,'utf8');const source=ts.createSourceFile(file,code,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS),values={};for(const statement of source.statements)if(ts.isVariableStatement(statement))for(const declaration of statement.declarationList.declarations)if(declaration.name.getText(source).match(/^premium(?:Home|Profile|Tutor|Account)Art$/))values[declaration.name.getText(source)]=digest(declaration.initializer.getText(source));return values;}
+const approvedArt=artwork(path.join(baseline,'public/app.js')),integratedArt=artwork(path.join(folder,'public/app.js'));
+if(JSON.stringify(approvedArt)!==JSON.stringify(integratedArt))throw Error('Embedded artwork changed unexpectedly');
+if(!fs.readFileSync(path.join(folder,'tools/coach-prompt.mjs')).equals(fs.readFileSync(path.join(baseline,'tools/coach-prompt.mjs'))))throw Error('Approved coaching prompt changed unexpectedly');
+const manifest={repository:'https://github.com/Ayushant/cricket',commit,branch:'atkind-sso-local',unchangedPublicAssets:unchanged,embeddedArtwork:integratedArt,sourceScreensPreserved:true,notes:'Authentication, owner-bound persistence, finite server-governed local AI testing and requested Atkind Home navigation were adapted. Production AI remains disabled. No CSS or artwork was replaced.'};
+fs.writeFileSync(output+'/source-manifest.json',JSON.stringify(manifest,null,2)+'\n');
+console.log(`Exported reviewable patch from ${commit.slice(0,7)}; verified ${unchanged.length} unchanged public assets and ${Object.keys(integratedArt).length} embedded artwork collections. No credentials exported.`);

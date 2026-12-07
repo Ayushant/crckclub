@@ -9,7 +9,7 @@ export async function PUT(request:NextRequest){
   const parsed=input.safeParse(await request.json().catch(()=>null));if(!parsed.success)return jsonError('Choose a valid day and meal.',400);
   const context=await adultContext();if(isFailure(context))return context;
   const {data,error}=await context.admin.rpc('v1_fuel_choose_meal',{p_user:context.userId,p_day:parsed.data.day,p_slot:parsed.data.slot,p_meal:parsed.data.mealId});
-  if(error){const known=['Meal unavailable','Meal does not match preferences'];const message=known.find(item=>error.message?.includes(item));return jsonError(message??'Could not save this meal.',message==='Meal unavailable'?404:message?409:503);}
+  if(error){const known=["Meal unavailable","Meal does not match choices"];const message=known.find(item=>error.message?.includes(item));return jsonError(message??'Could not save this meal.',message==="Meal unavailable"?404:message?409:503);}
   return NextResponse.json({plan:data},{headers:privateHeaders});
 }
 export async function DELETE(request:NextRequest){

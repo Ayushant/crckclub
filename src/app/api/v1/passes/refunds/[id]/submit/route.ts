@@ -13,7 +13,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   const { data: order } = await context.admin.from('v1_pass_orders').select('id,amount_paise,provider_payment_id,refund_state').eq('id', id).maybeSingle();
   if (!order || order.refund_state !== 'approved' || !order.provider_payment_id) return jsonError('Refund is not approved for submission.', 409);
   const { data: claimed, error: claimError } = await context.admin.rpc('v1_pass_refund_claim', { p_actor: context.user.id, p_order: id });
-  if (claimError || !claimed) return jsonError('Refund is already submitted or unavailable.', 409);
+  if (claimError || !claimed) return jsonError("Refund is already submitted or not available right now.", 409);
   try {
     const refund = await razorpayApi(`/payments/${encodeURIComponent(order.provider_payment_id)}/refund`, { method: 'POST', body: JSON.stringify({ amount: order.amount_paise, notes: { atkind_v1_order_id: id } }) });
     if (refund.payment_id !== order.provider_payment_id || refund.amount !== order.amount_paise || !refund.id) throw new Error('Provider refund mismatch');

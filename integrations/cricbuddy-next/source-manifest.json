@@ -1,0 +1,116 @@
+{
+  "source": "D:/cricbuddy/cricbuddy",
+  "note": "Matches the current original working tree, not its boilerplate Git HEAD. Apply only to a disposable development copy.",
+  "files": [
+    {
+      "file": "lib/atkind-sso.ts",
+      "originalSha256": null,
+      "developmentSha256": "a5afb2f3c6224fd1620754870b6a72d348fe72f954046c90d01441b13a67d24f"
+    },
+    {
+      "file": "app/api/atkind/start/route.ts",
+      "originalSha256": null,
+      "developmentSha256": "9ec5fa6020a290e878bcba9727d971a4f3b205d491cbc55d633455234f2b477c"
+    },
+    {
+      "file": "app/api/atkind/callback/route.ts",
+      "originalSha256": null,
+      "developmentSha256": "c60fdb151cc7799b474e281aba1de5f01bb1d781ed7ac509f0543c68c2c458b6"
+    },
+    {
+      "file": "app/api/atkind/logout/route.ts",
+      "originalSha256": null,
+      "developmentSha256": "cd5357a5853a703a2aff8b98b8d90d783e94581eec5754a7df96c41c3b6f0799"
+    },
+    {
+      "file": "components/AtkindReturnLink.tsx",
+      "originalSha256": null,
+      "developmentSha256": "657eb5d9d3b6e0f86e2fce9b7e7e499ef0f41f12e9074d4019467239f1ff2aec"
+    },
+    {
+      "file": "lib/supabase/server.ts",
+      "originalSha256": "4c0df0ad27e694e0e8d86dfd520fa28f4af1cbbb4fd8cbc90788304488390d8d",
+      "developmentSha256": "3deee331d5b92686789a6d77aa674b8766f15f2bd12da7bd77139be95d2a5422"
+    },
+    {
+      "file": "lib/supabase/client.ts",
+      "originalSha256": "958014324eb8d33285096740702838f1dbe46275cf18b8cf6cdbbf68d25a0ea8",
+      "developmentSha256": "e4d8df746d13dcbc071f898920e67de16b4ac2e20bca9e0363d820beb2430255"
+    },
+    {
+      "file": "lib/supabase/player.ts",
+      "originalSha256": "fe349cb62220ed8c34d026db23ffe3f1ae5bba7eba56789681ed0f88ba93cc6c",
+      "developmentSha256": "a4a65534a1d28e4371968819beb39bff8aaac5f042eabc7a50a11f67a05467e4"
+    },
+    {
+      "file": "lib/onboarding.ts",
+      "originalSha256": "0282b5652a2e6984dd89f64feca643795cbeda86f2744e8f26574b02b1227967",
+      "developmentSha256": "034c857cc6e152ebf760d20424dd3f67087e514dacccadcb5b401f84e699e820"
+    },
+    {
+      "file": "proxy.ts",
+      "originalSha256": "93019cb463832a774d8229d84869002362a40b4ca889da8d587c0abd653c8a48",
+      "developmentSha256": "f02f132ac31537c0ee8473a35489c94c9c7de0c54ef5f9faa2ba339eb0a187db"
+    },
+    {
+      "file": "types/database.ts",
+      "originalSha256": "0864dec5e75a59f8d0376eab9a0b276e51d4d15c3276bc93493ab2ad2b70b29d",
+      "developmentSha256": "db0d919308dd1be3f4d00d78073d1830107c4bf43c67e0620959719d99b93245"
+    },
+    {
+      "file": "app/layout.tsx",
+      "originalSha256": "631f8016f6960b75bdd91628ca26e2d4467c2e156da27fd63f6fb93d53160d0b",
+      "developmentSha256": "82778dce971692c769481eef2dabed222ab00e613c0880bb1dee13fe9c919617"
+    },
+    {
+      "file": "app/page.tsx",
+      "originalSha256": "cb52c312a4b79933f8489b082664c9fd580d17521a0478280de75b998354f873",
+      "developmentSha256": "6904f7012d2c801b7f68c50fc006cddc587aa82ca6988d4735e3d6f470da2cfc"
+    },
+    {
+      "file": "app/onboarding/page.tsx",
+      "originalSha256": "b6a4cab2f2a4abc2c399ecfe46554c7a8baf5baab8c376be5cdafddb9bfa313a",
+      "developmentSha256": "47fd0a71097d4e7f7a902783342e2937ca9774140de9a7525ca059b9ee752c2f"
+    },
+    {
+      "file": "app/account/account-controls.tsx",
+      "originalSha256": "61d182a8a4fda00bf28063b29f5d600d83cb337612272e949b560e1e6e5082ee",
+      "developmentSha256": "7d59fee30839192432693edd16dea50e1d77baf5ad5a2b06ddd8fbc14082c676"
+    },
+    {
+      "file": "app/api/tutor/route.ts",
+      "originalSha256": "9deac70f8fc7ca34342e99380ce0786540cc1fb3c38c9f7c61d8f89be71773d0",
+      "developmentSha256": "362f238eb0a36d4227cec456e796fbf9880705cc09a201dfe7281e58d6d7b2fe"
+    },
+    {
+      "file": "app/api/dictate/route.ts",
+      "originalSha256": "407309b93ecce88cd9fd007530e588afa408a41f88c2e19698be6ebcfdd59e5e",
+      "developmentSha256": "286c826b6f99eebb9df7536c4925906716163b841d291b8712f3d087ee830c5c"
+    },
+    {
+      "file": "app/api/tts/route.ts",
+      "originalSha256": "04ce472b659fcd4e0e1b2d2d624f88cac68d9c6d136e71ef36fe9e77f7c80e64",
+      "developmentSha256": "4c7640c2fca785a5bd317f69cb71bd5343a4ee659e75d3e2714d2509321f040b"
+    },
+    {
+      "file": "app/api/onboarding/route.ts",
+      "originalSha256": "b2c34cb9844654b19b5de7d27d597fa757964e8856deff0783961ebcff70f80c",
+      "developmentSha256": "2fa8bbfd4a663638b7a2086118a151fba2c70e1cd5a670f40bda6d5fe0d3732c"
+    },
+    {
+      "file": "app/api/account/profile/route.ts",
+      "originalSha256": "25fed3a22f690c8cf99d901a6224e0e432b45063f320650729948e2ea1bfd2e2",
+      "developmentSha256": "453234c50439874e3f2707f85ba420bc5ea98ef49c5cd139db2f312ff3890aa9"
+    },
+    {
+      "file": "app/api/account/topup/route.ts",
+      "originalSha256": "576da736a686d034424cce0ffeb9e56968cb8909da784bd48b815a03a46d1a4f",
+      "developmentSha256": "5f2e078362b1490ae27add44d7bd01a31cebafff0488120761dcbca6da12e84a"
+    },
+    {
+      "file": "app/api/home/complete-drill/route.ts",
+      "originalSha256": "ef1ca99661e2526296a2460e1a9a3422cf9dcc061eb5bd02a638576f580c64bb",
+      "developmentSha256": "8144ab4925901e6ed6ed8bef555e993c157b287dd66bd681e81ca033af1c4858"
+    }
+  ]
+}

@@ -30,7 +30,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const { data: existing, error: readError } = await context.admin.from('v1_focus_tasks').select('*')
     .eq('id', id).eq('user_id', context.userId).is('deleted_at', null).maybeSingle();
   if (readError) return jsonError('Could not load the task. Try again.', 503);
-  if (!existing) return jsonError('Task unavailable.', 404);
+  if (!existing) return jsonError("Task not available right now.", 404);
   const update = parsed.data;
   const { data, error } = await context.admin.rpc('v1_focus_task_write', {
     p_user: context.userId, p_id: id, p_title: update.title ?? existing.title,

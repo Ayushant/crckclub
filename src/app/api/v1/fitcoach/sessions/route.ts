@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { sameOrigin, jsonError } from '@/lib/http';
-import { adultContext, isFailure, privateHeaders } from '../../_guidance';
+import { isFailure, privateHeaders } from '../../_guidance';
+import {fitcoachLegacyContext as adultContext} from '../_legacy';
 
 const input=z.object({routineId:z.uuid(),day:z.iso.date(),noSafetyConcerns:z.literal(true)}).strict();
 export async function GET(request:NextRequest){
@@ -17,6 +18,6 @@ export async function POST(request:NextRequest){
   const parsed=input.safeParse(await request.json().catch(()=>null));if(!parsed.success)return jsonError('Choose a routine and day.',400);
   const context=await adultContext();if(isFailure(context))return context;
   const {data,error}=await context.admin.rpc('v1_fit_schedule',{p_user:context.userId,p_routine:parsed.data.routineId,p_day:parsed.data.day});
-  if(error)return jsonError(error.message?.includes('Reviewed routine unavailable')?'Reviewed routine unavailable.':'Could not schedule this workout.',error.message?.includes('Reviewed routine unavailable')?404:503);
+  if(error)return jsonError(error.message?.includes('Reviewed routine unavailable')?"Reviewed routine not available right now.":'Could not schedule this workout.',error.message?.includes('Reviewed routine unavailable')?404:503);
   return NextResponse.json({session:data},{status:201,headers:privateHeaders});
 }

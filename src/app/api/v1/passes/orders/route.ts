@@ -15,9 +15,9 @@ export async function POST(request: NextRequest) {
   if (!user) return jsonError('Sign in to buy a pass.', 401);
   if (!v1CheckoutReady()) return jsonError('Atkind Play checkout is not open yet.', 503);
   let admin;
-  try { admin = adminDb(); } catch { return jsonError('Checkout is temporarily unavailable.', 503); }
+  try { admin = adminDb(); } catch { return jsonError("Checkout is not working right now.", 503); }
   const { data: order, error } = await admin.rpc('v1_pass_reserve', { p_user: user.id, p_key: parsed.data.clientKey, p_purpose: parsed.data.purpose, p_tier: parsed.data.tier });
-  if (error || !order) return jsonError(error?.message?.includes('Published plan unavailable') ? 'This pass is not open for checkout yet.' : 'This purchase is unavailable. Check your existing pass or order.', 409);
+  if (error || !order) return jsonError(error?.message?.includes('Published plan unavailable') ? 'This pass is not open for checkout yet.' : "This purchase is not available right now. Check your existing pass or order.", 409);
   if (order.state !== 'pending') return NextResponse.json({ orderId: order.id, state: order.state }, { headers: { 'cache-control': 'no-store' } });
   if (order.provider_order_id) return NextResponse.json({ orderId: order.id, providerOrderId: order.provider_order_id, keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, amountPaise: order.amount_paise, state: 'ready' }, { headers: { 'cache-control': 'no-store' } });
   const { data: claimed, error: claimError } = await admin.rpc('v1_pass_claim_provider', { p_order: order.id });

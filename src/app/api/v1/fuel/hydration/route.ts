@@ -10,6 +10,6 @@ export async function PATCH(request: NextRequest) {
   if (!parsed.success) return jsonError('Choose a valid day and number of glasses.', 400);
   const context = await adultContext(); if (isFailure(context)) return context;
   const { data, error } = await context.admin.from('v1_fuel_hydration').upsert({ user_id:context.userId, day:parsed.data.day, glasses:parsed.data.glasses, updated_at:new Date().toISOString() },{onConflict:'user_id,day'}).select('day,glasses').single();
-  if (error) return jsonError('Could not update your hydration log.', 503);
+  if (error) return jsonError("Could not update your water log.", 503);
   return NextResponse.json({ hydration:data },{headers:privateHeaders});
 }

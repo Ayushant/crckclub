@@ -15,3 +15,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Canonical local development
+
+Use `npm run dev` from this checkout; see `docs/LOCAL-DEVELOPMENT.md`.
+Atkind's only development entry is localhost:3000. FitCoach uses the shared
+`src/app/tools/fitcoach` source and the isolated watch server at
+fitcoach.localhost:3184; CricBuddy's independent checkout is `.local/cricbuddy-v2`
+at localhost:4173. Do not start discovery/candidate apps or port-3182 previews.
+FitCoach automatically rebuilds and reloads; edit the actual shared source,
+including its scoped artwork adapters, rather than generated `.local` HTML.
+Never reset/seed local databases or rotate SSO identity keys for a UI change.

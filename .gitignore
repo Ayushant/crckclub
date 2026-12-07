@@ -8,3 +8,6 @@ playwright-report
 
 supabase/.temp
 .vercel
+
+# Independent local CricBuddy checkout (has its own Git history).
+.local/

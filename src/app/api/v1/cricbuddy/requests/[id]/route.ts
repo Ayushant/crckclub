@@ -9,7 +9,7 @@ export async function GET(_request:NextRequest,{params}:Params){
   const {data,error}=await context.admin.from('v1_ai_requests').select('id,question,status,answer,provider,model,billable_units,cost_paise,created_at,completed_at')
     .eq('id',id).eq('user_id',context.userId).is('deleted_at',null).maybeSingle();
   if(error)return jsonError('Could not load this request. Try again.',503);
-  if(!data)return jsonError('Request unavailable.',404);
+  if(!data)return jsonError("Request not available right now.",404);
   return NextResponse.json({request:data},{headers:noStore});
 }
 export async function DELETE(request:NextRequest,{params}:Params){

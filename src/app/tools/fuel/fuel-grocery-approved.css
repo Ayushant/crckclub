@@ -1,0 +1,119 @@
+/* Scoped exclusively to the approved grocery layout. */
+.fuel-page:has(.fga-screen){min-width:0;min-height:100%;background:linear-gradient(120deg,#faf8f4 20%,#f0f8ef 100%);color:#0e2f22;}
+.fuel-page:has(.fga-screen) .guidance-wrap{width:100%;max-width:1320px;margin:0 auto;padding:clamp(12px,2vw,28px);min-width:0;box-sizing:border-box;}
+.fuel-page:has(.fga-screen) .guidance-wrap>h1,.fuel-page:has(.fga-screen) .guidance-wrap>.guidance-lead,.fuel-page:has(.fga-screen) .guidance-wrap>.fuel-draft,.fuel-page:has(.fga-screen) .guidance-wrap>.guidance-kicker{display:none;}
+.fuel-page:has(.fga-screen) .fuel-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 18px;padding:0;}
+.fuel-page:has(.fga-screen) .fuel-tabs button{min-width:0;min-height:44px;white-space:nowrap;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:clamp(13px,1.3vw,17px);font-weight:700;padding:9px 8px;background:#fafcf9;border:1px solid #ccd9d3;border-radius:16px;color:#0a492c;}
+.fuel-page:has(.fga-screen) .fuel-tabs button[aria-current="page"]{background:#078037;color:white;border-color:#078037;}
+body:has(.fga-screen) .v1-main{padding-top:0;}
+.fga-screen,.fga-screen *{box-sizing:border-box;min-width:0;}
+.fga-screen{display:grid;gap:clamp(13px,1.65vw,23px);font-family:inherit;color:#102f23;background:linear-gradient(135deg,#fff 10%,#fcfdfb 100%);border:1px solid #e8eee6;border-radius:24px;box-shadow:0 5px 19px #163c2010;padding:clamp(18px,2.1vw,31px);line-height:1.35;}
+.fga-screen p,.fga-screen h1,.fga-screen ul{margin:0;}
+.fga-screen button,.fga-screen input,.fga-screen select,.fga-screen textarea,.fga-screen summary{font-family:inherit;}
+.fga-screen button,.fga-screen summary{cursor:pointer;}
+.fga-screen button:disabled{cursor:not-allowed;opacity:.48;}
+.fga-screen :is(button,summary,input,select,textarea,ul):focus-visible,.fga-pick:focus-within .fga-tick{outline:3px solid #73b375;outline-offset:2px;}
+.fga-screen summary{list-style:none;}.fga-screen summary::-webkit-details-marker{display:none;}
+.fga-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.37fr);align-items:center;gap:14px;min-height:155px;}
+.fga-screen .fga-hero h1{font-family:inherit!important;font-size:clamp(32px,3.6vw,52px)!important;font-weight:800;letter-spacing:-.045em;line-height:1.05;color:#0a3324;margin:0 0 8px;}
+.fga-hero p{font-size:clamp(14px,1.48vw,20px);color:#294136;max-width:58ch;}
+.fga-hero-art{width:100%;height:clamp(115px,15vw,204px);object-fit:contain;justify-self:end;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 75% 77% at 51% 49%,#000 62%,transparent 100%);}
+.fga-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
+.fga-chips>span{display:inline-flex;align-items:center;gap:8px;padding:12px 15px;border-radius:16px;background:#eef9e6;font-size:clamp(12px,1.08vw,15px);font-weight:700;color:#133e24;white-space:nowrap;}
+.fga-chips>span:first-child{background:#fff4d1;}.fga-chips svg{color:#19843e;flex:none;}
+.fga-actions{display:grid;grid-template-columns:1.14fr .9fr 1.14fr;gap:11px;}
+.fga-screen .fga-primary,.fga-screen .fga-secondary,.fga-screen .fga-remove{min-height:48px;padding:11px 13px;display:inline-flex;justify-content:center;align-items:center;gap:9px;font-size:clamp(13px,1.2vw,17px);font-weight:750;line-height:1.2;border:1px solid #c6d9cf;border-radius:15px;color:#07522d;background:#fafcf9;white-space:normal;text-align:center;}
+.fga-screen .fga-primary{color:white;background:linear-gradient(135deg,#0c913c,#047b35);border-color:#098039;}.fga-screen .fga-remove{color:#9d4537;background:#fff7f3;border-color:#e9d4cb;}
+.fga-screen .fga-primary:not(:disabled):hover{background:#086c32;}.fga-screen .fga-secondary:not(:disabled):hover{background:#eff6ee;}.fga-actions svg{flex:none;}
+.fga-status{font-size:13px;color:#1c673d;overflow-wrap:anywhere;}
+.fga-filters{display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:thin;padding:2px 1px 5px;}
+.fga-screen .fga-filters button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:45px;padding:8px 12px;background:#fafcf9;border:1px solid #d2e1d5;border-radius:15px;color:#07502c;font-size:clamp(13px,1.16vw,16px);font-weight:750;white-space:nowrap;}
+.fga-screen .fga-filters button[aria-pressed="true"]{color:white;border-color:#078239;background:#078239;}
+.fga-filters img{width:27px;height:27px;object-fit:contain;flex:none;}
+.fga-list-card{border:1px solid #dce5de;border-radius:18px;padding:9px 17px 10px;background:#fff;box-shadow:0 2px 5px #153a1610;}
+.fga-list{list-style:none;padding:0;max-height:255px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bfd5c3 #f6f8f5;}
+.fga-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:51px;border-bottom:1px solid #e8ede7;padding:0 9px;}.fga-row:last-child{border:0;}.fga-row:nth-child(even){background:#f2f5f3;border-radius:10px;}.fga-checked{background:#ebf8e7!important;}
+.fga-pick{display:flex!important;align-items:center;gap:clamp(12px,2vw,26px);position:relative;min-height:51px;padding:6px 0;margin:0!important;cursor:pointer;}
+.fga-pick input{position:absolute!important;left:0;width:24px!important;height:24px!important;opacity:0;margin:0!important;}
+.fga-tick{width:24px;height:24px;flex:none;display:grid;place-items:center;background:#fff;border:1.7px solid #315344;border-radius:6px;color:transparent;}.fga-pick input:checked+.fga-tick{background:#087f39;border-color:#087f39;color:white;}
+.fga-item-art{width:40px;height:40px;object-fit:contain;flex:none;mix-blend-mode:multiply;}
+.fga-name{font-size:clamp(15px,1.6vw,21px);font-weight:700;color:#141f18;overflow-wrap:anywhere;}.fga-checked .fga-name{text-decoration:line-through;color:#587060;}
+.fga-editor{margin:0;}.fga-editor>summary{display:flex;align-items:center;justify-content:flex-end;min-height:44px;padding:8px 12px;font-size:clamp(15px,1.55vw,20px);font-weight:750;color:#1a261d;white-space:nowrap;}.fga-editor>summary:hover{text-decoration:underline;}.fga-editor[open]{display:contents;}
+.fga-edit{display:grid;gap:9px;grid-column:1/-1;background:#f5f8f3;padding:12px;margin-bottom:8px;border-radius:12px;border:1px solid #dce5db;}.fga-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;}.fga-edit label{display:grid;gap:5px;font-size:13px;font-weight:650;}
+.fga-screen input:not([type="checkbox"]),.fga-screen select,.fga-screen textarea{width:100%;min-height:44px;padding:9px 10px;font-size:16px;border:1px solid #cbd8cc;border-radius:10px;background:#fff;color:#183c28;}
+.fga-more{font-size:11px;color:#697b70;text-align:center;padding:5px 0 0;}.fga-empty{display:grid;gap:8px;justify-items:center;text-align:center;padding:26px 10px;color:#547461;}.fga-empty strong{font-size:17px;color:#163d2b;}.fga-empty p{font-size:14px;}
+.fga-progress{background:#fff;border:1px solid #dce5de;border-radius:17px;padding:15px 19px;display:grid;gap:13px;box-shadow:0 2px 5px #153a160b;}.fga-progress strong{font-size:clamp(15px,1.7vw,21px);font-weight:750;letter-spacing:-.02em;color:#131b16;}
+.fga-progress progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:15px;border:none;border-radius:30px;overflow:hidden;background:#dfe7e1;}.fga-progress progress::-webkit-progress-bar{background:#dfe7e1;border-radius:30px;}.fga-progress progress::-webkit-progress-value{background:#16b824;border-radius:30px;}.fga-progress progress::-moz-progress-bar{background:#16b824;border-radius:30px;}
+.fga-extras{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:start;}.fga-extras details[open]{flex:1 0 100%;}.fga-extras summary,.fga-copy-details summary{display:inline-flex;align-items:center;gap:7px;min-height:32px;font-size:13px;font-weight:650;color:#2b6547;}.fga-extras p,.fga-note{font-size:12px;color:#596a5c;}.fga-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;max-width:520px;margin-top:7px;}.fga-copy{resize:vertical;}
+@media(max-width:1000px){.fga-chips{gap:7px;margin-top:15px;}.fga-chips>span{padding:10px 11px;}.fga-actions{gap:7px;}.fga-actions button{padding:10px 8px;}.fga-actions svg{width:18px;height:18px;}.fga-screen{gap:14px;padding:20px;}.fga-list-card{padding:8px 10px;}}
+@media(max-width:700px){.fuel-page:has(.fga-screen) .guidance-wrap{padding:12px 13px 24px;}.fuel-page:has(.fga-screen) .fuel-tabs{display:flex;overflow-x:auto;gap:6px;padding-bottom:3px;margin-bottom:12px;}.fuel-page:has(.fga-screen) .fuel-tabs button{flex:1 0 auto;min-height:44px;font-size:13px;padding:9px 12px;border-radius:12px;}.fga-screen{border-radius:20px;padding:17px;gap:13px;}.fga-hero{grid-template-columns:minmax(0,1fr) 100px;min-height:0;gap:6px;align-items:start;}.fga-hero-art{height:92px;}.fga-intro{display:contents;}.fga-headline{grid-column:1;grid-row:1;align-self:center;}.fga-screen .fga-hero h1{font-size:32px!important;margin:0 0 6px;}.fga-hero p{font-size:13px;}.fga-hero-art{grid-column:2;grid-row:1;}.fga-chips{grid-column:1/-1;grid-row:2;gap:6px;margin-top:3px;}.fga-chips>span{font-size:11px;gap:5px;padding:8px 10px;border-radius:11px;}.fga-chips svg{width:14px;height:14px;}.fga-actions{grid-template-columns:1fr 1fr;gap:7px;}.fga-actions>button:last-child{grid-column:1/-1;}.fga-screen .fga-actions button{font-size:13px;min-height:44px;padding:10px 7px;border-radius:12px;}.fga-filters{gap:6px;}.fga-screen .fga-filters button{min-height:42px;font-size:13px;border-radius:12px;padding:7px 10px;}.fga-filters img{width:24px;height:24px;}.fga-list-card{padding:5px 7px 8px;border-radius:14px;}.fga-list{max-height:250px;}.fga-row{padding:0 4px;gap:4px;min-height:50px;}.fga-pick{min-height:50px;gap:9px;}.fga-item-art{width:30px;height:30px;}.fga-tick{width:22px;height:22px;}.fga-name{font-size:14px;}.fga-editor>summary{font-size:14px;padding:8px 3px;}.fga-progress{padding:13px;gap:9px;border-radius:14px;}.fga-progress strong{font-size:15px;}.fga-progress progress{height:11px;}.fga-note{font-size:11px;}}
+@media(max-width:360px){.fga-screen{padding:12px;}.fga-hero{grid-template-columns:minmax(0,1fr) 81px;}.fga-screen .fga-hero h1{font-size:28px!important;}.fga-pick{gap:6px;}.fga-item-art{width:25px;height:25px;}.fga-name,.fga-editor>summary{font-size:13px;}}
+@media(min-width:701px){.fga-hero-art{height:clamp(128px,13vw,181px);max-width:340px;}.fga-hero{min-height:140px;}.fga-screen{gap:clamp(14px,1.4vw,20px);}}
+
+/* ATKIND_GROCERY_ROW_FIX_V1 */
+.guidance-page.fuel-page .fga-screen .fga-list > .fga-row > label.fga-pick {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: 100%;
+  min-width: 0;
+  gap: clamp(8px, 1.6vw, 24px);
+  padding: 5px 0 !important;
+  margin: 0 !important;
+}
+
+.guidance-page.fuel-page .fga-screen .fga-pick > .fga-name {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.guidance-page.fuel-page .fga-screen .fga-pick > :is(.fga-tick, .fga-item-art) {
+  flex: 0 0 auto;
+}
+
+/* ATKIND_PROGRESS_RING_V1 */
+.fga-screen .fga-progress-top{display:flex;align-items:center;gap:12px;padding:4px 0;color:#173b28;}
+.fga-progress-top svg{width:60px;height:60px;flex:0 0 60px;}
+.fga-progress-top text{fill:#173b28;font-family:inherit;font-size:14px;font-weight:800;}
+.fga-progress-top strong,.fga-progress-top small{display:block;}
+.fga-progress-top strong{font-size:16px;}
+.fga-progress-top small{font-size:13px;color:#586c60;margin-top:3px;}
+@media(max-width:700px){
+.fga-progress-top svg{width:52px;height:52px;flex-basis:52px;}
+.fga-progress-top strong{font-size:14px;}
+}
+
+.guidance-page.fuel-page .fga-screen .fga-custom-add {
+  display:block;
+  width:100%;
+  margin:12px 0 4px;
+}
+.guidance-page.fuel-page .fga-custom-add > summary {
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:52px;
+  width:100%;
+  background:#087e3c;
+  color:#fff!important;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:750;
+  cursor:pointer;
+  padding:12px;
+  list-style:none;
+}
+.fga-custom-add > summary::-webkit-details-marker {
+  display:none;
+}
+.fga-custom-add .fga-add {
+  max-width:none;
+  margin-top:12px;
+}

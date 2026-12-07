@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   const context = await adultContext(); if (isError(context)) return context;
   const { data, error } = await todaysChallenge(context);
   if (error) return jsonError('Could not load today’s game. Try again.', 503);
-  if (!data) return jsonError('Challenge unavailable.', 404);
+  if (!data) return jsonError("Challenge not available right now.", 404);
   const { data: attempt, error: submitError } = await context.admin.rpc('v1_match_submit', { p_user: context.userId, p_challenge: data.id, p_kind: parsed.data.kind, p_answer: parsed.data.answer });
   if (submitError) return learningFailure(submitError.message);
   return NextResponse.json({ attempt }, { status: 201, headers: noStore });

@@ -20,7 +20,7 @@ export async function POST(request:NextRequest){
   const parsed=input.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return jsonError('Enter a cricket question under 1,200 characters and a request ID.',400);
   if(injuryQuestion.test(parsed.data.question))return jsonError('For pain, injury or medical questions, speak with a qualified clinician. CricBuddy cannot assess or treat these conditions.',400);
-  if(process.env.ATKIND_V1_AI_ENABLED!=='true'||!cricbuddyReady())return jsonError('CricBuddy text AI is temporarily unavailable. No credit was used.',503);
+  if(process.env.ATKIND_V1_AI_ENABLED!=='true'||!cricbuddyReady())return jsonError("CricBuddy text AI is not working right now. No credit was used.",503);
   const context=await focusContext();if(context instanceof NextResponse)return context;
   if(context.tier==='free')return jsonError('An active Plus or Pro pass is required for text AI.',403);
   const {data,error}=await context.admin.rpc('v1_ai_enqueue',{p_user:context.userId,p_id:parsed.data.requestId,p_question:parsed.data.question});

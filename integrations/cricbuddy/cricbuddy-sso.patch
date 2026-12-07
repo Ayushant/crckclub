@@ -1,0 +1,570 @@
+diff --git a/.env.sso.example b/.env.sso.example
+new file mode 100644
+index 0000000..dd64121
+--- /dev/null
++++ b/.env.sso.example
+@@ -0,0 +1,14 @@
++# CricBuddy's own existing Supabase project; never use Atkind's keys here.
++SUPABASE_URL=
++SUPABASE_PUBLISHABLE_KEY=
++SUPABASE_SECRET_KEY=
++ATKIND_PLAY_ORIGIN=http://localhost:3182
++CRICBUDDY_APP_ORIGIN=http://localhost:4173
++# Same random server-only client secret as Atkind's CRICBUDDY_SSO_CLIENT_SECRET.
++ATKIND_SSO_CLIENT_SECRET=
++# A separate random secret (32+ characters) used only by CricBuddy for cookies.
++ATKIND_SSO_COOKIE_KEY=
++# Independent stable identity key (32+ random characters). Keep across cookie
++# and client-secret rotations so existing users retain their original quota ID.
++ATKIND_SSO_IDENTITY_KEY=
++REQUIRE_AUTH=true
+diff --git a/.gitignore b/.gitignore
+index 6fbec29..078ae5d 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,6 +1,7 @@
+ node_modules/
+ public/main.js
+ .env*
++!.env.sso.example
+ .DS_Store
+ .vercel/
+ __pycache__/
+diff --git a/api/atkind/[action].js b/api/atkind/[action].js
+new file mode 100644
+index 0000000..c7496ab
+--- /dev/null
++++ b/api/atkind/[action].js
+@@ -0,0 +1,2 @@
++import {handleAtkind} from '../../tools/atkind-sso.mjs';
++export default async function handler(req,res){await handleAtkind(req,res,new URL(req.url,'http://localhost'));}
+diff --git a/docs/ATKIND-SSO.md b/docs/ATKIND-SSO.md
+new file mode 100644
+index 0000000..268bffd
+--- /dev/null
++++ b/docs/ATKIND-SSO.md
+@@ -0,0 +1,15 @@
++# Atkind Play SSO
++
++This change preserves the original standalone CricBuddy application and adds an optional authenticated entry from Atkind Play. No deployment or hosted database changes have been made.
++
++Copy the placeholders in `.env.sso.example` into this application's private local environment. Use CricBuddy's own Supabase project and server key. The only shared secret is the dedicated SSO client secret, which must match Atkind's `CRICBUDDY_SSO_CLIENT_SECRET`. Cookie encryption and identity HMAC keys are independent secrets used only by CricBuddy. Keep `ATKIND_SSO_IDENTITY_KEY` stable across other secret rotations to preserve native identity/quota ownership. Never prefix these values with public environment variable names.
++
++The entry point is `/api/atkind/start`. It creates state and PKCE verifier cookies, redirects to Atkind, validates the callback, and redeems a one-time code over an authenticated backchannel. A native Supabase identity is created in this application's database using an opaque HMAC-derived internal address and trusted issuer/subject metadata. Preclaimed or unrelated identities are rejected. No password or email-based account linking is used.
++
++Native and bridge access tokens remain encrypted in an HttpOnly cookie, with Secure, SameSite=Lax, and a host-only cookie prefix on HTTPS. The original frontend receives a verified display name, Atkind subject, membership summary, and Home link. It opens its existing dashboard directly and keeps Atkind browser progress separately from standalone browser progress. No iframe is used, preserving the original microphone and audio behavior.
++
++Every SSO AI request revalidates the source Atkind session and current paid/adult permission, the Atkind AI kill switch, and this application's existing native daily quotas. Coach requests also reserve an Atkind text credit before inference. Speech and transcription retain their native daily quotas and do not use an extra text credit. Daily reservations are reused within a request, so existing post-provider calls do not count them twice. SSO attempts can retain a quota slot on failure because the databases remain independent.
++
++The original AI provider response currently lacks cost metadata needed by Atkind's spend ledger. Atkind coaching reservations remain `unknown` for reconciliation; they are not retried by its worker or automatically refunded. Existing AI pause settings remain authoritative. Sustainable paid AI operation requires cost reporting and reconciliation before enabling the service. This change does not claim live paid AI has been approved or verified.
++
++`npm run build && npm test` checks this repository. Atkind's `scripts/check-cricbuddy-sso.mjs` additionally exercises both actual local apps with disposable Auth/SQL fixtures, without production accounts or AI calls. Hosted integration still needs approved nonproduction secrets, the Atkind SSO migration, the existing CricBuddy quota schema, and compatible deployment protection. Do not push or deploy without the user's approval.
+diff --git a/public/app.js b/public/app.js
+index 5d9c868..b528ddd 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -1,7 +1,7 @@
+ import {groups,lessons,packs,chipsBy,romanChips,romanize,playerCue,chooseLesson,localReply} from './coach-data.js';
+ import * as model from './state.js';
+ import {initAuth,configured as serverAuthConfigured,googleEnabled,signedIn as serverSignedIn,refreshProfile,email as playerEmail,displayName as playerDisplayName,signInGoogle,requestMagicLink,signOut,apiHeaders} from './auth.js';
+-import {shortPlayerId} from './auth.js';
++import {shortPlayerId,atkind} from './auth.js';
+ import {recordingPayload} from './audio-capture.js';
+ import {receiveSpeech} from './streaming-voice.js';
+ import {premiumWelcome} from './premium-welcome.js';
+@@ -14,6 +14,8 @@ const icon=(n,size=18)=>`<svg aria-hidden="true" width="${size}" height="${size}
+ const mark=`<span class="brand"><img src="./icon.svg" width="36" height="36" alt=""><span>Cric<span>Buddy</span></span></span>`;
+ const button=(label,action,{style='btn',value='',end='',start='',disabled=false,attrs=''}={})=>`<button type="button" class="${style}" data-act="${action}" data-value="${safe(value)}" ${disabled?'disabled':''} ${attrs}>${start?icon(start):''}${label}${end?icon(end):''}</button>`;
+ const modes=[['fix','Fix a problem','One change you can feel','target'],['plan','Make a practice plan','Get a focused nets routine','chart'],['match','Pre-match prep','Walk in with a game plan','bolt']];
++const atkindRequested=new URLSearchParams(globalThis.location?.search||'').get('atkind')==='1';
++let storageKey='cricbuddy.v1';
+ let data=model.restore(localStorage), screen=data.trial&&data.profile?'home':data.entered?(data.profile?'trial':'setup'):'welcome';
+ let installEvent=null, audio=null, audioContext=null, audioSource=null, recognition=null, recorder=null, recordStream=null, recordTimer=null, stopped=false, dialog=null, profileEdit=false, voiceToken=0, checkoutPending=false, audioState='idle', memoInput='', toastTimer, aiEnabled=false, voiceEnabled=false;
+ let aiRemaining=null,aiVoiceRemaining=null,voiceResetAt=null,configLoaded=false,voiceProblem='';
+@@ -22,15 +24,24 @@ const authConfigured=()=>!guestMode&&serverAuthConfigured();
+ const signedIn=()=>!guestMode&&serverSignedIn();
+ const speechCache=new Map();
+ let voiceRequest=null,streamCleanup=null;
+-const configReady=fetch('/api/config',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Coach configuration unavailable');return r.json()}).then(async c=>{
++const configReady=fetch('/api/config'+(atkindRequested?'?atkind=1':''),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Coach configuration unavailable');return r.json()}).then(async c=>{
+  aiEnabled=!!c?.aiEnabled;voiceEnabled=!!c?.voiceEnabled;
+- await initAuth(c);if(!guestMode&&signedIn()&&await refreshProfile()&&!guestMode){
++ await initAuth(c);
++ if(c.atkind){
++  if(!groups.age.some(([id])=>id==='adult-account'))groups.age.push(['adult-account','Adult account (18+)']);
++  storageKey='cricbuddy.atkind.'+c.atkind.subject;
++  aiRemaining=Math.max(0,c.atkind.entitlement?.credits||0);
++  data=model.restore({getItem:()=>localStorage.getItem(storageKey)});
++  if(!data.profile){const memberName=(c.atkind.name||'Player').trim();data={...data,entered:true,trial:true,profile:{name:memberName.length>=2?memberName.slice(0,24):'Player',age:'adult-account',gender:'other',ball:'both',skill:'beginner',lang:'en'}};}
++  screen='home';
++ }
++ if(!guestMode&&signedIn()&&await refreshProfile()&&!guestMode){
+   if(!data.trial)persist({...data,trial:true});
+   screen=data.profile?'home':'setup';
+   await loadQuota();
+  }
+  configLoaded=true;render();
+-}).catch(()=>{configLoaded=false;status('Could not connect to the AI coach. Check your connection and reload.');});
++}).catch(()=>{configLoaded=false;if(atkindRequested){$('#app').innerHTML='<main class="page"><h1>CricBuddy connection unavailable</h1><p>Open CricBuddy from Atkind Play Home again.</p><a class="btn primary" href="/api/atkind/start">Reconnect to Atkind Play</a></main>';}else status('Could not connect to the AI coach. Check your connection and reload.');});
+ async function loadQuota(){
+  if(!signedIn())return;
+  try{const response=await fetch('/api/quota',{headers:await apiHeaders()});if(response.ok){const quota=await response.json();aiRemaining=quota.coach.remaining;aiVoiceRemaining=quota.speak?.remaining??null;voiceResetAt=quota.resetAt||null;render();}}
+@@ -49,7 +60,7 @@ function voiceQuotaExhausted(){
+ const titleOf=(key)=>lessons[key]?.[loc()==='hi'?'hiTitle':'title']||'Coaching session';
+ const parts=(key)=>lessons[key]?.[loc()==='hi'?'hiSteps':'steps']||[];
+ const status=(t)=>{const el=$('#toast');el.textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.textContent=''},3800)};
+-function persist(next){data=next;if(guestMode)return;try {localStorage.setItem('cricbuddy.v1',JSON.stringify(next))}catch {status('Browser storage is unavailable. Progress won’t survive a reload.');}}
++function persist(next){data=next;if(guestMode)return;try {localStorage.setItem(storageKey,JSON.stringify(next))}catch {status('Browser storage is unavailable. Progress won’t survive a reload.');}}
+ function patch(val){persist({...data,...val})}
+ function nav(next){stopVoice();stopDictation();memoInput='';dialog=null;if(guestMode&&next==='welcome'){guestMode=false;data=guestReturnData||model.restore(localStorage);guestReturnData=null;}screen=next;render(true);window.scrollTo(0,0)}
+ function mast(){return `<header class="mast">${mark}<span class="account-status">${authConfigured()?(signedIn()?`<span class="demo"><i></i> ${safe(playerEmail()||'SIGNED IN')}</span>${button('Sign out','signout',{style:'btn ghost'})}`:button('Sign in','signin',{style:'btn secondary'})):'<span class="demo"><i></i> PREVIEW MODE</span>'}</span></header>`;}
+@@ -233,9 +244,14 @@ function modal(){
+ }
+ let origin=null;
+ function render(focus=false){
++ if(atkindRequested&&!configLoaded){$('#app').innerHTML='<main class="page" role="status">Opening CricBuddy…</main>';return;}
++ if(atkind()&&['welcome','trial'].includes(screen)){screen='home';dialog=null;}
+  const content={welcome,setup,trial,home,coach,account}[screen]();
+  const body=guestMode&&['setup','trial','home','account'].includes(screen)?`<aside class="cb-guest-ribbon"><span>Guest preview · ${liveCredits()} practice replies left</span>${button('Exit guest','guest-exit',{style:'cb-guest-exit'})}</aside>${content}`:content;
+  const mdl=modal(); $('#app').innerHTML=`${['welcome','setup','trial'].includes(screen)?'':mast()}<main tabindex="-1" id="screen" class="page page-${screen}" ${mdl?'inert':''}>${body}</main>${['home','coach','account'].includes(screen)?`<div ${mdl?'inert':''}>${dock()}</div>`:''}${mdl?'<div class="shade">':''}${mdl}${mdl?'</div>':''}`;
++ if(atkind()){
++  const back=document.createElement('a');back.href=atkind().homeUrl;back.textContent='← Atkind Play Home';back.className='btn ghost';back.style.cssText='display:flex;justify-content:center;margin:8px auto;max-width:30rem';$('#app').prepend(back);
++ }
+  if(mdl) $('dialog button')?.focus();
+  else if(focus) $('#screen')?.focus({preventScroll:true});
+ }
+@@ -409,7 +425,7 @@ document.addEventListener('click',async e=>{
+   b.disabled=true;
+   try{await signInGoogle();}catch{b.disabled=false;status('Google sign-in could not start. Please try again or use an email link.');}
+  }
+- if(a==='signout'){await signOut();aiRemaining=null;aiVoiceRemaining=null;voiceResetAt=null;render();}
++ if(a==='signout'){try{await signOut();aiRemaining=null;aiVoiceRemaining=null;voiceResetAt=null;render();}catch{status('Could not end the session. Please try again.');}}
+  if(a==='nav'){if(v==='coach')resume();else nav(v);}
+  if(a==='enter'){patch({entered:true});nav(data.trial?'home':data.profile?'trial':'setup');}
+  if(a==='sample'){if(audio&&!audio.paused){stopVoice();}else voice('opening',true,true);}
+diff --git a/public/auth.js b/public/auth.js
+index 21a295e..5dd7332 100644
+--- a/public/auth.js
++++ b/public/auth.js
+@@ -3,14 +3,17 @@ import {createClient} from '@supabase/supabase-js';
+ let client=null;
+ let user=null;
+ let google=false;
++let bridge=null;
+ 
+-export function configured(){return !!client;}
++export function configured(){return !!client||!!bridge;}
++export function atkind(){return bridge;}
+ export function googleEnabled(){return google;}
+ export function signedIn(){return !!user;}
+ export function email(){return user?.email||'';}
+ export function displayName(){const name=user?.user_metadata?.full_name||user?.user_metadata?.name;return typeof name==='string'?name.trim().slice(0,24):'';}
+ 
+ export async function initAuth(config){
++ if(config?.atkind){bridge=config.atkind;user={id:bridge.subject,user_metadata:{full_name:bridge.name}};return true;}
+  if(!config?.authEnabled)return false;
+  google=!!config.googleAuthEnabled;
+  client=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+@@ -24,6 +27,7 @@ export async function accessToken(){
+  return error?'':data.session?.access_token||'';
+ }
+ export async function refreshProfile(){
++ if(bridge){const response=await fetch('/api/config?atkind=1',{cache:'no-store'});if(!response.ok){user=null;throw Error('Atkind Play session expired');}return true;}
+  if(!client)return false;
+  const {data,error}=await client.auth.getUser();
+  user=error?null:data.user;
+@@ -40,6 +44,7 @@ export async function requestMagicLink(address){
+  if(error)throw error;
+ }
+ export async function signOut(){
++ if(bridge){const response=await fetch('/api/atkind/logout',{method:'POST'});if(!response.ok)throw Error('Could not leave CricBuddy');const result=await response.json();location.assign(result.homeUrl);return;}
+  if(client)await client.auth.signOut();
+  user=null;
+ }
+diff --git a/public/sw.js b/public/sw.js
+index 1ebc5eb..15b6ede 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -1,4 +1,4 @@
+-const CACHE='cricbuddy-public-v13';
++const CACHE='cricbuddy-public-v14';
+ const ASSETS=['./','./index.html','./style.css','./main.js','./audio-capture.js','./welcome-illustration.js','./coach.svg','./stadium.svg','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable.png','./manifest.webmanifest'];
+ const VOICE=['opening','returning','plan','match','tennis','leather','bowler','full','short','specify','pressure','fitness','field','gear','injury','redirect','clarify'].flatMap(key=>['en','hi'].map(l=>`./voice/${l}-${key}.mp3`));
+ self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...ASSETS,...VOICE])).then(()=>self.skipWaiting())));
+@@ -6,7 +6,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.a
+ self.addEventListener('fetch',e=>{
+  const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;
+  if(u.pathname.includes('/api/'))return;
+- if(r.mode==='navigate'){e.respondWith(fetch(r).catch(()=>caches.match('./index.html')));return;}
++ if(r.mode==='navigate'){if(u.searchParams.get('atkind')==='1')return;e.respondWith(fetch(r).catch(()=>caches.match('./index.html')));return;}
+  if(/\/(main\.js|style\.css)$/.test(u.pathname)){e.respondWith(fetch(r).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(r,copy));}return response;}).catch(()=>caches.match(r)));return;}
+  if(r.headers.has('Range')&&u.pathname.endsWith('.mp3')){
+   e.respondWith((async()=>{const found=await caches.match(r.url);if(!found)return fetch(r);
+diff --git a/src/main.jsx b/src/main.jsx
+index 177ec5c..db04371 100644
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -4,11 +4,12 @@ import {createRoot} from 'react-dom/client';
+ function App(){
+  const [aiReady,setAiReady]=useState(false);
+  const [authReady,setAuthReady]=useState(false);
++ const [atkindReady,setAtkindReady]=useState(false);
+  useEffect(()=>{
+-  fetch('/api/config').then(response=>response.json()).then(config=>{setAiReady(!!config.aiEnabled);setAuthReady(!!config.authEnabled)}).catch(()=>{});
++  fetch('/api/config'+(new URLSearchParams(location.search).get('atkind')==='1'?'?atkind=1':'')).then(response=>response.json()).then(config=>{setAiReady(!!config.aiEnabled);setAuthReady(!!config.authEnabled&&!config.atkind);setAtkindReady(!!config.atkind)}).catch(()=>{});
+   import('../public/app.js');
+  },[]);
+- return <><div id="app"/><div className="connection-label" role="status">{aiReady?(authReady?'Sign in for AI coach':'AI coach ready'):'Local demo coach'}</div></>;
++ return <><div id="app"/><div className="connection-label" role="status">{atkindReady?'Connected through Atkind Play':aiReady?(authReady?'Sign in for AI coach':'AI coach ready'):'Local demo coach'}</div></>;
+ }
+ 
+ createRoot(document.getElementById('root')).render(<App/>);
+diff --git a/tests/atkind-dashboard.test.mjs b/tests/atkind-dashboard.test.mjs
+new file mode 100644
+index 0000000..04bfe70
+--- /dev/null
++++ b/tests/atkind-dashboard.test.mjs
+@@ -0,0 +1,27 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {setTimeout as wait} from 'node:timers/promises';
++
++test('verified Atkind identity opens the original dashboard without welcome or profile registration',async()=>{
++ const handlers={},storage=new Map(),app={innerHTML:'',prepend(node){this.innerHTML=node.textContent+this.innerHTML;}};
++ const node=()=>({focus(){},setAttribute(){},dataset:{},lastElementChild:{},textContent:'',style:{}});
++ const subject='11111111-1111-4111-8111-111111111111';
++ const config={aiEnabled:false,voiceEnabled:false,authEnabled:true,atkind:{subject,name:'Atkind Player',homeUrl:'https://play.example/play',entitlement:{tier:'free',credits:0}}};
++ for(const [key,value] of Object.entries({
++  location:{search:'?atkind=1'},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
++  fetch:async url=>url==='/api/quota'?Response.json({coach:{remaining:0},speak:{remaining:0}}):Response.json(config),
++  document:{querySelector:q=>q==='#app'?app:node(),querySelectorAll:()=>[],createElement:()=>node(),addEventListener:(event,handler)=>handlers[event]=handler},
++  window:{addEventListener(){},scrollTo(){},matchMedia:()=>({matches:false})},navigator:{},cancelAnimationFrame(){},
++  Audio:class{addEventListener(){}pause(){}play(){return Promise.resolve();}}
++ }))Object.defineProperty(globalThis,key,{configurable:true,value});
++ await import('../public/app.js?atkind-dashboard');
++ assert.match(app.innerHTML,/Opening CricBuddy/);
++ assert.doesNotMatch(app.innerHTML,/Continue with Google|Create your profile|Play as Guest/);
++ await wait(30);
++ assert.match(app.innerHTML,/Hey Atkind/);assert.match(app.innerHTML,/Fix a problem|Practice plan/);assert.match(app.innerHTML,/Atkind Play Home/);
++ assert.doesNotMatch(app.innerHTML,/Continue with Google|Create your profile|Play as Guest/);
++ assert.equal(storage.has('cricbuddy.v1'),false);
++ // The original account/preferences controls remain reachable.
++ await handlers.click({target:{closest:()=>({dataset:{act:'nav',value:'account'}})}});
++ assert.match(app.innerHTML,/My Player Card/);
++});
+diff --git a/tests/atkind-sso.test.mjs b/tests/atkind-sso.test.mjs
+new file mode 100644
+index 0000000..f122106
+--- /dev/null
++++ b/tests/atkind-sso.test.mjs
+@@ -0,0 +1,105 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {handleAtkind,seal,unseal,atkindSession} from '../tools/atkind-sso.mjs';
++import {checkQuota,consumeQuota} from '../tools/ai-quota.mjs';
++
++const env={ATKIND_PLAY_ORIGIN:'https://play.example',CRICBUDDY_APP_ORIGIN:'https://cricbuddy.example',ATKIND_SSO_CLIENT_SECRET:'client-secret-'.repeat(4),ATKIND_SSO_COOKIE_KEY:'cookie-secret-'.repeat(4),ATKIND_SSO_IDENTITY_KEY:'identity-secret-'.repeat(4),SUPABASE_URL:'https://native.supabase.co',SUPABASE_PUBLISHABLE_KEY:'public-test',SUPABASE_SECRET_KEY:'native-secret-test'};
++function configure(t){const previous={...process.env},fetch=globalThis.fetch;Object.assign(process.env,env);t.after(()=>{for(const name of Object.keys(env)){if(previous[name]===undefined)delete process.env[name];else process.env[name]=previous[name];}globalThis.fetch=fetch;});}
++function response(){return {headers:{},setHeader(k,v){this.headers[k]=v;},getHeader(k){return this.headers[k];},writeHead(status,headers={}){this.status=status;Object.assign(this.headers,headers);},end(body=''){this.body=body;}};}
++const subject='11111111-1111-4111-8111-111111111111';
++const payload=()=>({subject,bridge:'b'.repeat(43),nativeId:'native-player',nativeToken:'private-native-token',name:'Player',expires:Date.now()+60000});
++function request(){return {headers:{origin:env.CRICBUDDY_APP_ORIGIN,cookie:'__Host-cricbuddy-atkind-session='+seal(payload(),env.ATKIND_SSO_COOKIE_KEY,'session')}};}
++
++test('encrypted cookies reject tampering, wrong purpose and expiry',()=>{
++ const cookie=seal(payload(),env.ATKIND_SSO_COOKIE_KEY,'session');
++ assert.doesNotMatch(cookie,/private-native-token/);
++ assert.equal(unseal(cookie,env.ATKIND_SSO_COOKIE_KEY,'session').nativeId,'native-player');
++ assert.throws(()=>unseal(cookie+'changed',env.ATKIND_SSO_COOKIE_KEY,'session'));
++ assert.throws(()=>unseal(cookie,env.ATKIND_SSO_COOKIE_KEY,'handshake'));
++ assert.throws(()=>unseal(seal({expires:Date.now()-1},env.ATKIND_SSO_COOKIE_KEY,'session'),env.ATKIND_SSO_COOKIE_KEY,'session'));
++});
++
++test('handoff starts with a private state cookie and PKCE, and rejects unsolicited callbacks',async t=>{
++ configure(t);let calls=0;globalThis.fetch=async()=>{calls++;throw Error('No network expected');};
++ const res=response();await handleAtkind({method:'GET',headers:{}},res,new URL(env.CRICBUDDY_APP_ORIGIN+'/api/atkind/start'));
++ const url=new URL(res.headers.Location);assert.equal(url.origin,env.ATKIND_PLAY_ORIGIN);assert.equal(url.pathname,'/tools/cricbuddy/authorize');
++ assert.equal(url.searchParams.get('code_challenge').length,43);
++ assert.match(res.headers['Set-Cookie'],/HttpOnly; SameSite=Lax; Max-Age=120; Secure/);
++ assert.equal(res.headers['Referrer-Policy'],'no-referrer');
++ const bad=response();await handleAtkind({method:'GET',headers:{}},bad,new URL(env.CRICBUDDY_APP_ORIGIN+'/api/atkind/callback?code='+ 'a'.repeat(43)+'&state='+ 's'.repeat(43)));
++ assert.equal(bad.status,401);assert.equal(calls,0);assert.match(bad.body,/Return to Atkind Play Home/);
++});
++
++test('callback exchanges only server-to-server, establishes native auth, and redirects directly home',async t=>{
++ configure(t);const calls=[];
++ globalThis.fetch=async(url,options)=>{
++  const path=new URL(url).pathname;calls.push({path,body:JSON.parse(options.body),headers:options.headers});
++  if(path.endsWith('/exchange'))return Response.json({subject,session:'b'.repeat(43),displayName:'Player',expiresAt:new Date(Date.now()+120000).toISOString()});
++  if(path==='/auth/v1/admin/users')return Response.json({id:'native-player'});
++  if(path==='/auth/v1/admin/generate_link')return Response.json({id:'native-player',app_metadata:{atkind_issuer:env.ATKIND_PLAY_ORIGIN,atkind_subject:subject},hashed_token:'private-otp',verification_type:'magiclink'});
++  if(path==='/auth/v1/verify')return Response.json({access_token:'private-native-token',refresh_token:'private-refresh',expires_in:3600,token_type:'bearer',user:{id:'native-player'}});
++  throw Error('Unexpected path '+path);
++ };
++ const handshake=seal({state:'s'.repeat(43),verifier:'v'.repeat(43),expires:Date.now()+60000},env.ATKIND_SSO_COOKIE_KEY,'handshake');
++ const res=response();await handleAtkind({method:'GET',headers:{cookie:'__Host-cricbuddy-atkind-handshake='+handshake}},res,new URL(env.CRICBUDDY_APP_ORIGIN+'/api/atkind/callback?state='+ 's'.repeat(43)+'&code='+ 'c'.repeat(43)));
++ assert.equal(res.status,303);assert.equal(res.headers.Location,env.CRICBUDDY_APP_ORIGIN+'/index.html?atkind=1');
++ assert.equal(calls.length,4);assert.match(calls[1].body.email,/@atkind-sso.invalid$/);
++ assert.equal(calls[1].body.app_metadata.atkind_subject,subject);
++ const cookies=res.headers['Set-Cookie'];assert.equal(cookies.length,2);assert.match(cookies[1],/HttpOnly/);
++ assert.doesNotMatch(cookies.join(' '),/private-native-token|private-refresh|private-otp/);
++ assert.doesNotMatch(res.headers.Location,/code=|token=|session=/);
++ assert.equal(calls[3].body.token_hash,'private-otp');
++});
++
++test('a preclaimed password account cannot become a bridge identity',async t=>{
++ configure(t);let verified=false;
++ globalThis.fetch=async url=>{
++  const path=new URL(url).pathname;
++  if(path.endsWith('/exchange'))return Response.json({subject,session:'b'.repeat(43),displayName:'Player',expiresAt:new Date(Date.now()+120000).toISOString()});
++  if(path==='/auth/v1/admin/users')return Response.json({msg:'Already registered'},{status:422});
++  if(path==='/auth/v1/admin/generate_link')return Response.json({id:'preclaimed',app_metadata:{},hashed_token:'do-not-verify',verification_type:'magiclink'});
++  verified=true;throw Error('Must not verify this identity');
++ };
++ const handshake=seal({state:'s'.repeat(43),verifier:'v'.repeat(43),expires:Date.now()+60000},env.ATKIND_SSO_COOKIE_KEY,'handshake');
++ const res=response();await handleAtkind({method:'GET',headers:{cookie:'__Host-cricbuddy-atkind-handshake='+handshake}},res,new URL(env.CRICBUDDY_APP_ORIGIN+'/api/atkind/callback?state='+ 's'.repeat(43)+'&code='+ 'c'.repeat(43)));
++ assert.equal(res.status,503);assert.equal(verified,false);assert.equal(res.headers['Set-Cookie'],undefined);
++});
++
++test('revoked Atkind sessions fail closed before native auth or any provider call',async t=>{
++ configure(t);let calls=0;globalThis.fetch=async url=>{calls++;assert.match(url,/\/session$/);return Response.json({error:'revoked'},{status:401});};
++ await assert.rejects(()=>atkindSession(request()),/revoked/);assert.equal(calls,1);
++});
++
++test('leaving CricBuddy revokes the server capability and clears its cookie',async t=>{
++ configure(t);let revoked=false;
++ globalThis.fetch=async(url,options)=>{assert.match(url,/\/revoke$/);assert.equal(JSON.parse(options.body).session,'b'.repeat(43));revoked=true;return Response.json({revoked:true});};
++ const req=request();req.method='POST';const res=response();await handleAtkind(req,res,new URL(env.CRICBUDDY_APP_ORIGIN+'/api/atkind/logout'));
++ assert.equal(revoked,true);assert.equal(res.status,200);assert.match(res.headers['Set-Cookie'],/Max-Age=0/);assert.equal(JSON.parse(res.body).homeUrl,env.ATKIND_PLAY_ORIGIN+'/play');
++});
++
++test('SSO atomically reserves original quota and paid credit before AI, then consumes only once',async t=>{
++ configure(t);const calls=[];
++ globalThis.fetch=async url=>{
++  const path=new URL(url).pathname;calls.push(path);
++  if(path.endsWith('/session'))return Response.json({subject,entitlement:{tier:'plus',credits:10},aiEnabled:true});
++  if(path==='/auth/v1/user')return Response.json({id:'native-player'});
++  if(path.endsWith('/cricbuddy_consume_ai_quota'))return Response.json({allowed:true,limit:50,remaining:49});
++  if(path.endsWith('/usage'))return Response.json({allowed:true,credits:9});
++  throw Error(path);
++ };
++ const req=request();assert.equal((await checkQuota(req,'coach')).remaining,9);assert.equal((await consumeQuota(req,'coach')).remaining,9);
++ assert.deepEqual(calls,['/api/integrations/cricbuddy/session','/auth/v1/user','/rest/v1/rpc/cricbuddy_consume_ai_quota','/api/integrations/cricbuddy/usage']);
++ const csrf=request();csrf.headers.origin='https://evil.example';await assert.rejects(()=>checkQuota(csrf,'coach'),/Invalid origin/);assert.equal(calls.length,4);
++});
++
++test('exhausted original quotas stop before spending an Atkind credit',async t=>{
++ configure(t);let reserved=0;
++ globalThis.fetch=async url=>{
++  const path=new URL(url).pathname;
++  if(path.endsWith('/session'))return Response.json({subject,entitlement:{tier:'plus',credits:10},aiEnabled:true});
++  if(path==='/auth/v1/user')return Response.json({id:'native-player'});
++  if(path.endsWith('/cricbuddy_consume_ai_quota'))return Response.json({allowed:false,limit:50,remaining:0});
++  reserved++;throw Error('Should not reserve');
++ };
++ await assert.rejects(()=>checkQuota(request(),'coach'),/Daily AI limit reached/);assert.equal(reserved,0);
++});
+diff --git a/tools/ai-quota.mjs b/tools/ai-quota.mjs
+index 85d0565..213ee1a 100644
+--- a/tools/ai-quota.mjs
++++ b/tools/ai-quota.mjs
+@@ -27,13 +27,16 @@ async function supabase(path,token,options={}){
+ }
+ export async function verifyPlayer(req){
+  if(!authEnabled())throw Object.assign(Error('Sign-in service is not configured'),{status:503});
+- const token=bearer(req);
++ const bridge=hasAtkindSession(req)?await atkindSession(req):null;
++ const token=bridge?.nativeToken||bearer(req);
+  if(!token)throw Object.assign(Error('Sign in required'),{status:401});
+  const user=await supabase('/auth/v1/user',token);
+  if(!user?.id)throw Object.assign(Error('Sign in required'),{status:401});
++ if(bridge&&user.id!==bridge.nativeId)throw Object.assign(Error('Session mismatch'),{status:401});
+  return {id:user.id,token};
+ }
+ export async function consumeQuota(req,kind){
++ if(req.atkindQuota?.[kind])return req.atkindQuota[kind];
+  const player=await verifyPlayer(req);
+  const result=await supabase('/rest/v1/rpc/cricbuddy_consume_ai_quota',player.token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_kind:kind})});
+  if(!result?.allowed)throw Object.assign(Error('Daily AI limit reached'),{status:429,limit:result?.limit||0,remaining:0,resetAt:result?.resetAt});
+@@ -44,11 +47,27 @@ export async function quotaStatus(req){
+  const today=new Date().toISOString().slice(0,10);
+  const rows=await supabase(`/rest/v1/cricbuddy_ai_usage?select=coach_count,transcribe_count,speak_count&user_id=eq.${encodeURIComponent(player.id)}&day=eq.${today}`,player.token);
+  const row=rows?.[0]||{};
+- return {coach:{limit:50,remaining:Math.max(0,50-(row.coach_count||0))},transcribe:{limit:60,remaining:Math.max(0,60-(row.transcribe_count||0))},speak:{limit:100,remaining:Math.max(0,100-(row.speak_count||0))},resetAt:new Date(Date.parse(today+'T00:00:00.000Z')+86400000).toISOString()};
++ const bridge=hasAtkindSession(req)?await atkindSession(req):null;
++ const remaining=Math.max(0,50-(row.coach_count||0));
++ return {coach:{limit:50,remaining:bridge?Math.min(remaining,bridge.entitlement.credits):remaining},transcribe:{limit:60,remaining:Math.max(0,60-(row.transcribe_count||0))},speak:{limit:100,remaining:Math.max(0,100-(row.speak_count||0))},resetAt:new Date(Date.parse(today+'T00:00:00.000Z')+86400000).toISOString()};
+ }
+ export async function checkQuota(req,kind){
++ if(hasAtkindSession(req)){
++  if(req.headers.origin!==origin(process.env.CRICBUDDY_APP_ORIGIN))throw Object.assign(Error('Invalid origin'),{status:403});
++  if(req.atkindQuota?.[kind])return req.atkindQuota[kind];
++  const session=await atkindSession(req);
++  if(!session.aiEnabled)throw Object.assign(Error('Atkind Play AI is paused.'),{status:503});
++  if(session.entitlement.tier==='free')throw Object.assign(Error('An active Atkind Play Plus or Pro pass is required.'),{status:403});
++  // Reserve the original daily quota atomically before a paid provider call.
++  // The existing consume call after the provider reuses this request reservation.
++  const allowance=await consumeQuota(req,kind);
++  const usage=await reserveAtkindUsage(req,kind);
++  if(kind==='coach')allowance.remaining=Math.min(allowance.remaining,usage.credits);
++  req.atkindQuota??={};req.atkindQuota[kind]=allowance;return allowance;
++ }
+  const quota=await quotaStatus(req);
+  const allowance=quota[kind];
+  if(!allowance||allowance.remaining<=0)throw Object.assign(Error('Daily AI limit reached'),{status:429,limit:allowance?.limit||0,remaining:0,resetAt:quota.resetAt});
+  return allowance;
+ }
++import {hasAtkindSession,atkindSession,reserveAtkindUsage,origin} from './atkind-sso.mjs';
+diff --git a/tools/atkind-sso.mjs b/tools/atkind-sso.mjs
+new file mode 100644
+index 0000000..3406770
+--- /dev/null
++++ b/tools/atkind-sso.mjs
+@@ -0,0 +1,110 @@
++import {randomBytes,createHash,createHmac,createCipheriv,createDecipheriv} from 'node:crypto';
++import {createClient} from '@supabase/supabase-js';
++
++const hash=value=>createHash('sha256').update(value).digest();
++const fail=(message,status=401)=>Object.assign(Error(message),{status});
++const opaque=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{43}$/.test(value);
++export function origin(value){
++ const u=new URL(value||'');
++ if((u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname)))||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw fail('SSO configuration unavailable',503);
++ return u.origin;
++}
++function config(){
++ const secret=process.env.ATKIND_SSO_CLIENT_SECRET,cookieKey=process.env.ATKIND_SSO_COOKIE_KEY,identityKey=process.env.ATKIND_SSO_IDENTITY_KEY;
++ if(!secret||secret.length<32||!cookieKey||cookieKey.length<32||!identityKey||identityKey.length<32)throw fail('SSO configuration unavailable',503);
++ return {issuer:origin(process.env.ATKIND_PLAY_ORIGIN),app:origin(process.env.CRICBUDDY_APP_ORIGIN),secret,key:cookieKey,identityKey};
++}
++export function seal(value,key,purpose){
++ const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',hash(key),iv);
++ cipher.setAAD(Buffer.from(purpose));
++ const encrypted=Buffer.concat([cipher.update(JSON.stringify(value),'utf8'),cipher.final()]);
++ return Buffer.concat([iv,cipher.getAuthTag(),encrypted]).toString('base64url');
++}
++export function unseal(value,key,purpose){
++ try{const bytes=Buffer.from(value||'','base64url'),cipher=createDecipheriv('aes-256-gcm',hash(key),bytes.subarray(0,12));cipher.setAAD(Buffer.from(purpose));cipher.setAuthTag(bytes.subarray(12,28));const data=JSON.parse(Buffer.concat([cipher.update(bytes.subarray(28)),cipher.final()]).toString());if(!Number.isFinite(data.expires)||data.expires<=Date.now())throw Error();return data;}
++ catch{throw fail('Atkind Play session expired. Open CricBuddy from Home again.');}
++}
++const cookieName=purpose=>(config().app.startsWith('https:')?'__Host-':'')+'cricbuddy-atkind-'+purpose;
++function cookie(req,purpose){
++ const name=cookieName(purpose);
++ const raw=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='));
++ return raw?.slice(name.length+1)||'';
++}
++function setCookie(res,purpose,value,seconds){
++ res.setHeader('Set-Cookie',`${cookieName(purpose)}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${config().app.startsWith('https:')?'; Secure':''}`);
++}
++export function hasAtkindSession(req){return /(?:^|;\s*)(?:__Host-)?cricbuddy-atkind-session=/.test(String(req.headers?.cookie||''));}
++export async function backchannel(path,payload){
++ const c=config();
++ const response=await fetch(c.issuer+'/api/integrations/cricbuddy/'+path,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+c.secret,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000),cache:'no-store'});
++ const result=await response.json().catch(()=>({}));
++ if(!response.ok)throw fail(result.error||'Atkind Play is unavailable',response.status);
++ return result;
++}
++export async function atkindSession(req){
++ if(req.atkindSession)return req.atkindSession;
++ const session=unseal(cookie(req,'session'),config().key,'session');
++ const current=await backchannel('session',{session:session.bridge});
++ if(current.subject!==session.subject)throw fail('Session mismatch');
++ req.atkindSession={...session,...current};
++ return req.atkindSession;
++}
++export async function reserveAtkindUsage(req,kind){
++ const s=await atkindSession(req);
++ if(!s.aiEnabled)throw fail('Atkind Play AI is paused.',503);
++ if(s.entitlement.tier==='free')throw fail('An active Atkind Play Plus or Pro pass is required.',403);
++ return backchannel('usage',{session:s.bridge,requestId:crypto.randomUUID(),kind});
++}
++function headers(res){res.setHeader('Cache-Control','private, no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');}
++const json=(res,status,data)=>{headers(res);res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data));};
++const redirect=(res,url)=>{headers(res);res.writeHead(303,{Location:url});res.end();};
++export async function handleAtkind(req,res,url){
++ if(!url.pathname.startsWith('/api/atkind/'))return false;
++ try{
++  const c=config();
++  if(url.pathname==='/api/atkind/start'&&req.method==='GET'){
++   const state=randomBytes(32).toString('base64url'),verifier=randomBytes(32).toString('base64url');
++   setCookie(res,'handshake',seal({state,verifier,expires:Date.now()+120000},c.key,'handshake'),120);
++   const target=new URL('/tools/cricbuddy/authorize',c.issuer);target.searchParams.set('state',state);target.searchParams.set('code_challenge',hash(verifier).toString('base64url'));
++   redirect(res,target.toString());return true;
++  }
++  if(url.pathname==='/api/atkind/callback'&&req.method==='GET'){
++   const handshake=unseal(cookie(req,'handshake'),c.key,'handshake');
++   if(!opaque(url.searchParams.get('code'))||url.searchParams.get('state')!==handshake.state)throw fail('Invalid sign-in handoff');
++   const result=await backchannel('exchange',{code:url.searchParams.get('code'),verifier:handshake.verifier});
++   if(!/^[a-f0-9-]{36}$/i.test(result.subject)||!opaque(result.session))throw fail('Invalid identity response');
++   // An issuer-scoped identity: never auto-link accounts by email or overwrite
++   // an existing standalone CricBuddy player's identity or profile.
++   const address=createHmac('sha256',c.identityKey).update(c.issuer+'\n'+result.subject).digest('hex')+'@atkind-sso.invalid';
++   if(!process.env.SUPABASE_SECRET_KEY)throw fail('CricBuddy SSO identity service is not configured',503);
++   const admin=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SECRET_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
++   // Never verify a preclaimed email/password account. Only identities created
++   // by this bridge, with immutable server-controlled metadata, may be used.
++   await admin.auth.admin.createUser({email:address,email_confirm:true,app_metadata:{atkind_issuer:c.issuer,atkind_subject:result.subject}});
++   const {data:link,error:linkError}=await admin.auth.admin.generateLink({type:'magiclink',email:address});
++   if(linkError||!link?.properties?.hashed_token)throw fail('Could not establish CricBuddy identity',503);
++   if(link.user?.app_metadata?.atkind_issuer!==c.issuer||link.user?.app_metadata?.atkind_subject!==result.subject)throw fail('CricBuddy identity requires operator review',503);
++   const auth=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
++   const {data:verified,error:verifyError}=await auth.auth.verifyOtp({type:'magiclink',token_hash:link.properties.hashed_token});
++   if(verifyError||!verified.session||verified.user?.id!==link.user.id)throw fail('Could not establish CricBuddy session',503);
++   const expires=Math.min(Date.parse(result.expiresAt),verified.session.expires_at*1000);
++   if(!Number.isFinite(expires)||expires<=Date.now())throw fail('Expired identity response');
++   const payload={bridge:result.session,subject:result.subject,name:String(result.displayName||'Player').slice(0,24),nativeToken:verified.session.access_token,nativeId:verified.user.id,expires};
++   const sessionCookie=`${cookieName('session')}=${seal(payload,c.key,'session')}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor((expires-Date.now())/1000)}${c.app.startsWith('https:')?'; Secure':''}`;
++   setCookie(res,'handshake','',0);res.setHeader('Set-Cookie',[res.getHeader('Set-Cookie'),sessionCookie]);
++   redirect(res,c.app+'/index.html?atkind=1');return true;
++  }
++  if(url.pathname==='/api/atkind/logout'&&req.method==='POST'){
++   if(req.headers.origin!==c.app)throw fail('Invalid origin',403);
++   const session=unseal(cookie(req,'session'),c.key,'session');
++   await backchannel('revoke',{session:session.bridge});
++   setCookie(res,'session','',0);json(res,200,{homeUrl:c.issuer+'/play'});return true;
++  }
++  json(res,405,{error:'Unsupported SSO request'});return true;
++ }catch(error){
++  // Never log authorization codes, cookies, native tokens, or provider secrets.
++  headers(res);res.writeHead(error.status||503,{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"});
++  let home='/';try{home=origin(process.env.ATKIND_PLAY_ORIGIN)+'/play';}catch{}
++  res.end(`<!doctype html><html lang="en"><title>CricBuddy connection</title><meta name="viewport" content="width=device-width"><main><h1>CricBuddy could not be opened</h1><p>Return to Atkind Play and open CricBuddy again.</p><a href="${home.replaceAll('&','&amp;').replaceAll('"','&quot;')}">Return to Atkind Play Home</a></main></html>`);return true;
++ }
++}
+diff --git a/tools/coach-api.mjs b/tools/coach-api.mjs
+index 595eaf2..cb8fc3c 100644
+--- a/tools/coach-api.mjs
++++ b/tools/coach-api.mjs
+@@ -6,6 +6,7 @@ import {COACH_SYSTEM_PROMPT} from './coach-prompt.mjs';
+ import {COACH_VOICE,coachVoiceStyle,HINDI_SPEECH_MODEL,validateSpeechAudio} from './coach-voice.mjs';
+ import {authEnabled,authRequired,googleAuthEnabled,checkQuota,consumeQuota,quotaStatus} from './ai-quota.mjs';
+ import {openRouterEnabled,openRouterCoach,openRouterTranscribe,openRouterSpeak} from './openrouter.mjs';
++import {handleAtkind,hasAtkindSession,atkindSession} from './atkind-sso.mjs';
+ 
+ const openaiKey=()=>process.env.OPENAI_API_KEY;
+ const geminiKey=()=>process.env.GEMINI_API_KEY;
+@@ -89,7 +90,12 @@ export async function geminiSpeak(text,language){
+  return bytes;
+ }
+ export async function handleApi(req,res,url){
++ if(await handleAtkind(req,res,url))return true;
+  if(url.pathname==='/api/config'&&req.method==='GET'){
++  if(url.searchParams.get('atkind')==='1'||hasAtkindSession(req)){
++   try{const session=await atkindSession(req);const aiAllowed=session.aiEnabled&&session.entitlement.tier!=='free';json(res,200,{aiEnabled:aiAllowed&&!!(openRouterEnabled()||geminiKey()||openaiKey()),voiceEnabled:aiAllowed&&!!(inworldEnabled()||openRouterEnabled()||geminiKey()),authEnabled:true,atkind:{subject:session.subject,name:session.name,homeUrl:session.homeUrl,entitlement:session.entitlement}});}
++   catch(error){json(res,error.status||503,{error:'Open CricBuddy from Atkind Play Home again.'});}return true;
++  }
+   const available=!authRequired()||authEnabled();
+   json(res,200,{aiEnabled:available&&!!(openRouterEnabled()||geminiKey()||openaiKey()),voiceEnabled:available&&!!(inworldEnabled()||openRouterEnabled()||geminiKey()),authEnabled:authEnabled(),googleAuthEnabled:await googleAuthEnabled(),supabaseUrl:authEnabled()?process.env.SUPABASE_URL:undefined,supabasePublishableKey:authEnabled()?process.env.SUPABASE_PUBLISHABLE_KEY:undefined});return true;
+  }
+diff --git a/vercel.json b/vercel.json
+index 52331be..ac1e851 100644
+--- a/vercel.json
++++ b/vercel.json
+@@ -3,6 +3,7 @@
+   "buildCommand": "npm run build",
+   "outputDirectory": "public",
+   "functions": {
+-    "api/*.js": { "maxDuration": 60 }
++    "api/*.js": { "maxDuration": 60 },
++    "api/atkind/*.js": { "maxDuration": 30 }
+   }
+ }

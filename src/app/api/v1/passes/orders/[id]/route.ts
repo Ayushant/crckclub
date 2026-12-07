@@ -11,9 +11,9 @@ export async function GET(_request: NextRequest, { params }: Params) {
   const { user } = await verifiedUser();
   if (!user) return jsonError('Sign in to check your order.', 401);
   let admin;
-  try { admin = adminDb(); } catch { return jsonError('Order status is temporarily unavailable.', 503); }
+  try { admin = adminDb(); } catch { return jsonError("Order status is not working right now.", 503); }
   const { data: order, error } = await admin.from('v1_pass_orders').select('id,user_id,state,refund_state,provider_order_id,amount_paise,target_tier,purpose,created_at').eq('id', id).maybeSingle();
-  if (error || !order || order.user_id !== user.id) return jsonError('Order unavailable.', 404);
+  if (error || !order || order.user_id !== user.id) return jsonError("Order not available right now.", 404);
   let state = order.state;
   if (state === 'pending' && order.provider_order_id) {
     try { state = await reconcileV1Order(id); } catch { /* Preserve original order for later reconciliation. */ }

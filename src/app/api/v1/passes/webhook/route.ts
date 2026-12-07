@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
   let payload: Payload;
   try { payload = JSON.parse(raw) as Payload; } catch { return jsonError('Invalid webhook body.', 400); }
   let admin;
-  try { admin = adminDb(); } catch { return jsonError('Webhook processing is temporarily unavailable.', 503); }
+  try { admin = adminDb(); } catch { return jsonError("Webhook processing is not working right now.", 503); }
   const event = payload.event ?? '';
   const { error: insertError } = await admin.from('v1_pass_webhook_events').upsert({ event_id: eventId, event_type: event }, { onConflict: 'event_id', ignoreDuplicates: true });
   if (insertError) return jsonError('Webhook storage failed.', 503);
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
         if (order) {
           const providerRefund = await razorpayApi(`/payments/${encodeURIComponent(paymentId)}/refunds/${encodeURIComponent(refundId)}`);
           const expectedStatus = event === 'refund.processed' ? 'processed' : 'failed';
-          if (providerRefund.id !== refundId || providerRefund.payment_id !== paymentId || providerRefund.status !== expectedStatus || providerRefund.amount !== order.amount_paise) throw new Error('Refund verification failed');
+          if (providerRefund.id !== refundId || providerRefund.payment_id !== paymentId || providerRefund.status !== expectedStatus || providerRefund.amount !== order.amount_paise) throw new Error("Refund check failed");
           if (expectedStatus === 'processed') {
             const { error } = await admin.rpc('v1_pass_refund_processed', { p_order: order.id, p_refund: refundId });
             if (error) throw error;

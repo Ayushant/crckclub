@@ -10,6 +10,6 @@ export async function POST(request: NextRequest, { params }: Params) {
   const context = await staffContext(['admin', 'finance']).catch(() => null);
   if (!context) return jsonError('Finance role required.', 403);
   const { data, error } = await context.admin.rpc('v1_pass_refund_approve', { p_actor: context.user.id, p_order: id });
-  if (error) return jsonError(error.message.includes('Dependent') ? 'This refund has a dependent pass and needs manual review.' : 'Refund approval unavailable.', 409);
+  if (error) return jsonError(error.message.includes('Dependent') ? 'This refund has a dependent pass and needs manual review.' : "Refund approval not available right now.", 409);
   return NextResponse.json({ orderId: id, refundState: data }, { headers: { 'cache-control': 'no-store' } });
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { adultContext, isFailure, privateHeaders } from '../../_guidance';
+import { isFailure, privateHeaders } from '../../_guidance';
+import {fitcoachLegacyContext as adultContext} from '../_legacy';
 import { jsonError } from '@/lib/http';
 
 const query = z.object({ minutes: z.coerce.number().int().refine(n => [10,15,20].includes(n)).optional(), experience: z.enum(['beginner','regular']).optional(), goal:z.enum(['beginner','general','cricket']).optional(), equipment:z.enum(['none','basic']).optional() });

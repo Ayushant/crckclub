@@ -1,0 +1,66 @@
+/* FitCoach Today / Home-matched. No global styles or backend changes. */
+.fc2:has(.fc2-dashboard--home){--fc-bg:#faf6f0;--fc-paper:#fffdf9;--fc-ink:#07332f;--fc-muted:#526661;--fc-green:#087749;--fc-deep:#07563a;--fc-line:#e6e5db;--fc-soft:#e2f2da;position:relative;isolation:isolate;min-height:100dvh;overflow:clip;padding:0 clamp(16px,4.6vw,80px) 16px;background:var(--fc-bg);color:var(--fc-ink)}
+.fc2:has(.fc2-dashboard--home)::before,.fc2:has(.fc2-dashboard--home)::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;background:linear-gradient(145deg,#d6f0c9,#e7f2d7)}
+.fc2:has(.fc2-dashboard--home)::before{width:540px;height:560px;left:-450px;top:180px;transform:rotate(-27deg)}
+.fc2:has(.fc2-dashboard--home)::after{width:520px;height:360px;right:-410px;bottom:-230px}
+.fc2:has(.fc2-dashboard--home) .fc2-shell{max-width:1520px;position:relative}
+.fc2:has(.fc2-dashboard--home) .fc2-header{height:clamp(64px,5.3vw,86px);margin-bottom:0;border-bottom:1px solid #e7e3dc}
+.fc2:has(.fc2-dashboard--home) .fc2-back{color:#07332f!important;font-size:clamp(.86rem,1.25vw,1.08rem)!important;min-height:44px}
+.fc2:has(.fc2-dashboard--home) .fc2-brand{font-size:clamp(1.45rem,2.65vw,2.25rem);font-weight:850;color:#07332f;gap:10px}
+.fc2:has(.fc2-dashboard--home) .fc2-brand>span{background:#087749;width:clamp(32px,3.3vw,48px);height:clamp(32px,3.3vw,48px)}
+.fc2:has(.fc2-dashboard--home) .fc2-brand>span svg{width:60%;height:60%}
+.fc2:has(.fc2-dashboard--home) .fc2-icon{width:44px;height:44px}
+.fc2 .fc2-dashboard--home{padding:0 0 10px;min-width:0}
+.fc2-dashboard--home .fc2-heading{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:clamp(176px,15.5vw,245px);padding:clamp(18px,2vw,30px) clamp(8px,2.2vw,36px);padding-right:36%;margin:0;gap:12px;overflow:visible}
+.fc2-dashboard--home .fc2-heading::before{content:"";position:absolute;pointer-events:none;z-index:-2;right:-4.6vw;bottom:0;width:52%;height:76%;border-radius:80% 40% 0 0;background:#e3f3d4;opacity:.72}
+.fc2-dashboard--home .fc2-heading::after{content:"";position:absolute;z-index:-1;pointer-events:none;right:3%;bottom:0;width:34%;height:112%;background:url('/fitcoach/dashboard-home/coach.webp') center bottom/contain no-repeat}
+.fc2-dashboard--home .fc2-heading>div{min-width:0}
+.fc2-dashboard--home .fc2-heading .fc2-eyebrow{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:7px 15px;background:#e7f3d9;font-size:clamp(.77rem,1.2vw,1rem);font-weight:800;letter-spacing:0;color:#07332f;margin:0 0 13px!important;text-transform:none}
+.fc2-dashboard--home .fc2-heading .fc2-eyebrow::before{content:"";width:17px;height:22px;background:#f5bc28;clip-path:polygon(48% 0,100% 0,66% 40%,100% 40%,19% 100%,40% 56%,0 56%)}
+.fc2-dashboard--home .fc2-heading h1{font-size:clamp(2.15rem,4.55vw,4.15rem);letter-spacing:-.06em;line-height:1.06;color:#07332f;overflow-wrap:break-word}
+.fc2-dashboard--home .fc2-heading h1 .fc2-dashboard-accent{color:#087749}
+.fc2-dashboard--home .fc2-heading .fc2-lead{font-size:clamp(.95rem,1.55vw,1.28rem);margin-top:12px!important;max-width:55ch;line-height:1.4;color:#405950}
+.fc2-dashboard--home .fc2-heading .fc2-secondary{align-self:flex-end;white-space:nowrap;min-height:44px;font-size:.79rem!important}
+.fc2-dashboard--home .fc2-heading .fc2-dashboard-duplicate{display:none}
+.fc2-dashboard--home .fc2-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(14px,1.3vw,22px);align-items:stretch}
+.fc2-dashboard--home .fc2-plan-hero{border-radius:clamp(20px,2vw,29px);padding:clamp(22px,2.6vw,40px);min-height:clamp(230px,18vw,295px);background:linear-gradient(132deg,#075138,#08794b);box-shadow:none;isolation:isolate;align-items:center}
+.fc2-dashboard--home .fc2-plan-hero::after{content:"";position:absolute;pointer-events:none;z-index:0;right:3%;bottom:8%;width:34%;height:75%;background:url('/fitcoach/dashboard-home/dumbbell.webp') center/contain no-repeat;filter:drop-shadow(0 12px 9px #00352144)}
+.fc2-dashboard--home .fc2-plan-copy{max-width:66%;min-width:0;z-index:1}
+.fc2-dashboard--home .fc2-plan-copy>p{display:flex;align-items:center;gap:8px;font-size:clamp(.75rem,1.1vw,.99rem);letter-spacing:0;color:#eaf5e5;margin-bottom:13px;text-transform:uppercase}
+.fc2-dashboard--home .fc2-plan-copy h2{max-width:100%;font-size:clamp(1.6rem,2.8vw,2.8rem);letter-spacing:-.05em;line-height:1.12;overflow-wrap:break-word;color:#fff;margin-bottom:8px}
+.fc2-dashboard--home .fc2-plan-copy>span{font-size:clamp(.87rem,1.35vw,1.12rem);color:#f3fbef}
+.fc2-dashboard--home .fc2-plan-bar{height:10px;margin:15px 0;background:#ffffff40;border-radius:99px}
+.fc2-dashboard--home .fc2-plan-bar span{background:#b0ed73;border-radius:99px}
+.fc2-dashboard--home .fc2-plan-meta{font-size:clamp(.77rem,1vw,.95rem);gap:8px 15px;color:#f3fbef}
+.fc2-dashboard--home .fc2-hero-icon{display:none}
+.fc2-dashboard--home .fc2-hero-button{min-height:44px;background:#fffdf9;color:#075b39;border:0;border-radius:999px;padding:9px 17px;font-size:clamp(.83rem,1.1vw,1rem)!important;white-space:normal;margin-top:16px}
+.fc2-dashboard--home .fc2-card{background:#fffdf9;border:1px solid #ebe6dd;border-radius:clamp(20px,2vw,28px);box-shadow:0 4px 14px #50462907;padding:clamp(20px,2.4vw,36px)}
+.fc2-dashboard--home .fc2-today{justify-content:center;gap:clamp(16px,1.5vw,24px)}
+.fc2-dashboard--home .fc2-today>.fc2-eyebrow{font-size:clamp(.78rem,1.15vw,.98rem);letter-spacing:.015em;color:#087749}
+.fc2-dashboard--home .fc2-workout-title{align-items:center;gap:clamp(12px,1.5vw,23px)}
+.fc2-dashboard--home .fc2-workout-title>div:last-child{min-width:0}
+.fc2-dashboard--home .fc2-workout-icon{width:clamp(54px,6.3vw,90px);height:clamp(54px,6.3vw,90px);border-radius:clamp(16px,1.7vw,25px);background:#e3f3d8;color:#087749}
+.fc2-dashboard--home .fc2-workout-icon svg{width:55%;height:55%}
+.fc2-dashboard--home .fc2-workout-title h2{font-size:clamp(1.32rem,2.15vw,2rem);line-height:1.16;letter-spacing:-.045em;overflow-wrap:break-word}
+.fc2-dashboard--home .fc2-workout-title p{font-size:clamp(.85rem,1.3vw,1.09rem);margin-top:7px;line-height:1.35}
+.fc2-dashboard--home .fc2-today>.fc2-primary{background:#087749;border-radius:999px;min-height:52px;width:100%;max-width:440px;font-size:clamp(.9rem,1.25vw,1.1rem)!important;box-shadow:none}
+.fc2-dashboard--home .fc2-today>.fc2-secondary{border-radius:999px;min-height:44px;max-width:440px}
+.fc2-dashboard--home .fc2-today .fc2-note,.fc2-dashboard--home .fc2-today>p:not(.fc2-eyebrow){font-size:.9rem;line-height:1.55}
+.fc2-dashboard--home .fc2-week{grid-column:1/-1;display:grid;grid-template-columns:minmax(180px,.9fr) minmax(0,1.7fr);grid-template-rows:auto auto;gap:4px 24px;align-items:center;padding:clamp(18px,1.8vw,28px) clamp(20px,2.6vw,40px)}
+.fc2-dashboard--home .fc2-week h2{grid-column:1;grid-row:1;align-self:end;margin:0;font-size:clamp(1.15rem,1.8vw,1.7rem);letter-spacing:-.04em;line-height:1.15}
+.fc2-dashboard--home .fc2-week .fc2-note{grid-column:1;grid-row:2;align-self:start;margin:5px 0 0;font-size:clamp(.75rem,.95vw,.9rem);line-height:1.35}
+.fc2-dashboard--home .fc2-days{grid-column:2;grid-row:1/3;border-left:1px solid #e6e7df;padding-left:clamp(12px,2vw,30px);gap:5px;min-width:0}
+.fc2-dashboard--home .fc2-days>div{min-width:0;gap:8px;font-size:clamp(.69rem,1.05vw,.92rem);color:#24443a;line-height:1.25}
+.fc2-dashboard--home .fc2-day{width:clamp(30px,3.35vw,51px);height:clamp(30px,3.35vw,51px);background:#eeeee9;border:none;color:#607065}
+.fc2-dashboard--home .fc2-day.training{background:#e3f3d6;color:#087749}
+.fc2-dashboard--home .fc2-day.done{background:#087749;color:white}
+/* Duplicate shortcuts are hidden only when the existing functional tab bar is present. */
+.fc2:has(.fc2-dashboard--home):has(.fc2-nav) .fc2-dashboard--home .fc2-quick{display:none}
+.fc2:has(.fc2-dashboard--home) .fc2-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fffdf9;border:1px solid #eae5dc;border-radius:30px;margin:6px 0 0;padding:7px clamp(10px,6vw,110px);gap:8px;box-shadow:0 4px 18px #50462907}
+.fc2:has(.fc2-dashboard--home) .fc2-nav button{min-width:0;min-height:54px;padding:9px 7px;border-radius:22px;font-size:clamp(.76rem,1.12vw,1rem);font-weight:700;color:#35534a;gap:4px}
+.fc2:has(.fc2-dashboard--home) .fc2-nav button.active,.fc2:has(.fc2-dashboard--home) .fc2-nav button[aria-current=page]{background:#e5f4d7;color:#087749}
+.fc2:has(.fc2-dashboard--home) .fc2-nav svg{width:23px;height:23px}
+@media(max-width:950px){.fc2-dashboard--home .fc2-heading{min-height:170px;padding-right:32%;gap:10px}.fc2-dashboard--home .fc2-heading::after{width:36%;right:0;height:103%}.fc2-dashboard--home .fc2-grid{gap:14px}.fc2-dashboard--home .fc2-plan-copy{max-width:72%}.fc2-dashboard--home .fc2-plan-hero::after{right:2%;width:29%}.fc2-dashboard--home .fc2-plan-meta{gap:7px 10px}.fc2-dashboard--home .fc2-week{grid-template-columns:minmax(150px,.85fr) minmax(0,1.6fr);gap:4px 14px}}
+@media(max-width:700px){.fc2:has(.fc2-dashboard--home){padding:0 16px calc(92px + env(safe-area-inset-bottom))}.fc2:has(.fc2-dashboard--home) .fc2-header{height:64px}.fc2:has(.fc2-dashboard--home) .fc2-header .fc2-back span{display:none}.fc2-dashboard--home .fc2-heading{flex-direction:row;align-items:center;min-height:140px;padding:20px 0 20px;padding-right:31%;gap:0}.fc2-dashboard--home .fc2-heading::after{right:-8px;bottom:0;width:34%;height:100%;background-position:right bottom}.fc2-dashboard--home .fc2-heading::before{right:-16px;width:40%;height:65%}.fc2-dashboard--home .fc2-heading .fc2-eyebrow{font-size:.72rem;padding:5px 10px;gap:5px;margin-bottom:9px!important}.fc2-dashboard--home .fc2-heading .fc2-eyebrow::before{width:12px;height:16px}.fc2-dashboard--home .fc2-heading h1{font-size:clamp(1.85rem,6.8vw,2.65rem)}.fc2-dashboard--home .fc2-heading .fc2-lead{font-size:.86rem;margin-top:7px!important}.fc2-dashboard--home .fc2-heading .fc2-secondary:not(.fc2-dashboard-duplicate){white-space:normal;position:relative;align-self:flex-end;max-width:100px}.fc2-dashboard--home .fc2-grid{grid-template-columns:minmax(0,1fr);gap:14px}.fc2-dashboard--home .fc2-plan-hero{min-height:205px;padding:22px}.fc2-dashboard--home .fc2-plan-copy{max-width:72%}.fc2-dashboard--home .fc2-plan-copy h2{font-size:1.65rem}.fc2-dashboard--home .fc2-plan-hero::after{width:31%;right:2%;height:74%}.fc2-dashboard--home .fc2-today{padding:20px;gap:17px}.fc2-dashboard--home .fc2-today>.fc2-primary{max-width:none}.fc2-dashboard--home .fc2-week{display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:19px 16px}.fc2-dashboard--home .fc2-week h2{align-self:flex-start}.fc2-dashboard--home .fc2-days{border:0;padding:0;gap:4px}.fc2-dashboard--home .fc2-week .fc2-note{align-self:flex-start;font-size:.76rem;margin-top:0}.fc2-dashboard--home .fc2-day{width:33px;height:33px}.fc2:has(.fc2-dashboard--home) .fc2-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;border-radius:22px 22px 0 0;margin:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));gap:4px}.fc2:has(.fc2-dashboard--home) .fc2-nav button{min-height:54px;font-size:.72rem;padding:7px 3px;border-radius:16px}.fc2:has(.fc2-dashboard--home) .fc2-nav svg{width:21px;height:21px}}
+@media(max-width:360px){.fc2:has(.fc2-dashboard--home){padding-inline:12px}.fc2-dashboard--home .fc2-heading{padding-right:27%}.fc2-dashboard--home .fc2-heading::after{width:29%}.fc2-dashboard--home .fc2-heading h1{font-size:1.75rem}.fc2-dashboard--home .fc2-plan-copy{max-width:76%}.fc2-dashboard--home .fc2-plan-hero::after{width:25%;right:1%}.fc2-dashboard--home .fc2-plan-hero{padding:18px}.fc2-dashboard--home .fc2-day{width:29px;height:29px}}
+@media(prefers-reduced-motion:reduce){.fc2-dashboard--home *{transition:none!important;scroll-behavior:auto!important}}

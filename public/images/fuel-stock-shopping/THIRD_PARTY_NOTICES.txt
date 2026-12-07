@@ -1,0 +1,4 @@
+Additional raster food artwork derived from Noto Emoji.
+Copyright 2013-2017 Google Inc. and Arjen Nienhuis.
+Source: https://github.com/googlefonts/noto-emoji
+Artwork licensed under Apache License 2.0.

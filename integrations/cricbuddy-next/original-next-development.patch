@@ -1,0 +1,2468 @@
+diff --git a/lib/atkind-sso.ts b/lib/atkind-sso.ts
+new file mode 100644
+--- /dev/null
++++ b/lib/atkind-sso.ts
+@@ -0,0 +1,62 @@
++import 'server-only';
++import {createCipheriv,createDecipheriv,createHash,createHmac,randomBytes} from 'node:crypto';
++import {cookies} from 'next/headers';
++import {connection} from 'next/server';
++import {createClient as createAdminSdk, type User} from '@supabase/supabase-js';
++import type {createClient} from '@/lib/supabase/server';
++
++export const bridgeCookie='cricbuddy-atkind-bridge';
++export const handshakeCookie='cricbuddy-atkind-handshake';
++const hash=(value:string)=>createHash('sha256').update(value).digest();
++export const opaque=(value:unknown):value is string=>typeof value==='string'&&/^[A-Za-z0-9_-]{43}$/.test(value);
++export function exactOrigin(value:string|undefined){
++ const url=new URL(value||'');
++ if((url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error('Invalid SSO origin');
++ return url.origin;
++}
++export function ssoConfig(){
++ const secret=process.env.ATKIND_SSO_CLIENT_SECRET,key=process.env.ATKIND_SSO_COOKIE_KEY,identityKey=process.env.ATKIND_SSO_IDENTITY_KEY;
++ if(!secret||secret.length<32||!key||key.length<32||!identityKey||identityKey.length<32)throw Error('SSO configuration missing');
++ return {issuer:exactOrigin(process.env.ATKIND_PLAY_ORIGIN),origin:exactOrigin(process.env.NEXT_PUBLIC_APP_URL),secret,key,identityKey};
++}
++export const cookieOptions=()=>({httpOnly:true,secure:ssoConfig().origin.startsWith('https:'),sameSite:'lax' as const,path:'/'});
++export function seal(data:object,purpose:string){
++ const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',hash(ssoConfig().key),iv);cipher.setAAD(Buffer.from(purpose));
++ const bytes=Buffer.concat([cipher.update(JSON.stringify(data),'utf8'),cipher.final()]);return Buffer.concat([iv,cipher.getAuthTag(),bytes]).toString('base64url');
++}
++export function unseal<T extends {expires:number}>(value:string|undefined,purpose:string):T{
++ const bytes=Buffer.from(value||'','base64url'),cipher=createDecipheriv('aes-256-gcm',hash(ssoConfig().key),bytes.subarray(0,12));
++ cipher.setAAD(Buffer.from(purpose));cipher.setAuthTag(bytes.subarray(12,28));
++ const data=JSON.parse(Buffer.concat([cipher.update(bytes.subarray(28)),cipher.final()]).toString('utf8')) as T;
++ if(!Number.isFinite(data.expires)||data.expires<=Date.now())throw Error('SSO expired');return data;
++}
++export async function backchannel(path:string,body:object){
++ const c=ssoConfig();
++ const response=await fetch(`${c.issuer}/api/integrations/cricbuddy/${path}`,{method:'POST',redirect:'error',headers:{authorization:`Bearer ${c.secret}`,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000),cache:'no-store'});
++ if(!response.ok)throw Error(`Atkind backchannel ${response.status}`);
++ return response.json();
++}
++type Bridge={token:string;subject:string;nativeUser:string;expires:number};
++export const isAtkindUser=(user:User)=>typeof user.app_metadata?.atkind_subject==='string';
++export async function readBridge(){await connection();const jar=await cookies();return unseal<Bridge>(jar.get(bridgeCookie)?.value,'bridge');}
++export async function verifyBridge(user:User){
++ const bridge=await readBridge(),c=ssoConfig();
++ if(bridge.nativeUser!==user.id||bridge.subject!==user.app_metadata.atkind_subject||user.app_metadata.atkind_issuer!==c.issuer)throw Error('SSO identity mismatch');
++ const current=await backchannel('session',{session:bridge.token});
++ if(current.subject!==bridge.subject)throw Error('SSO subject mismatch');
++ return {bridge,current};
++}
++export async function verifiedPlayerUser(supabase:Awaited<ReturnType<typeof createClient>>){
++ const result=await supabase.auth.getUser();
++ if(result.data.user&&isAtkindUser(result.data.user)){
++  try{await verifyBridge(result.data.user);}
++  catch{const error=new Error('Atkind Play session expired');error.name='AtkindSessionError';return {data:{user:null},error};}
++ }
++ return result;
++}
++export function adminIdentityClient(){
++ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
++ if(!url||!key)throw Error('Native identity service unavailable');
++ return createAdminSdk(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
++}
++export function nativeAddress(subject:string){const c=ssoConfig();return createHmac('sha256',c.identityKey).update(c.issuer+'\n'+subject).digest('hex')+'@atkind-sso.invalid';}
+diff --git a/app/api/atkind/start/route.ts b/app/api/atkind/start/route.ts
+new file mode 100644
+--- /dev/null
++++ b/app/api/atkind/start/route.ts
+@@ -0,0 +1,13 @@
++import {randomBytes,createHash} from 'node:crypto';
++import {cookies} from 'next/headers';
++import {connection,NextResponse} from 'next/server';
++import {ssoConfig,seal,handshakeCookie,cookieOptions} from '@/lib/atkind-sso';
++export async function GET(){
++ await connection();
++ try{
++  const c=ssoConfig(),state=randomBytes(32).toString('base64url'),verifier=randomBytes(32).toString('base64url');
++  const jar=await cookies();jar.set(handshakeCookie,seal({state,verifier,expires:Date.now()+120000},'handshake'),{...cookieOptions(),maxAge:120});
++  const destination=new URL('/tools/cricbuddy/authorize',c.issuer);destination.searchParams.set('state',state);destination.searchParams.set('code_challenge',createHash('sha256').update(verifier).digest('base64url'));
++  return NextResponse.redirect(destination,{headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
++ }catch{console.error('[cricbuddy-sso] START_CONFIGURATION_FAILED');return NextResponse.json({error:'CricBuddy SSO is unavailable.'},{status:503,headers:{'Cache-Control':'no-store'}});}
++}
+diff --git a/app/api/atkind/callback/route.ts b/app/api/atkind/callback/route.ts
+new file mode 100644
+--- /dev/null
++++ b/app/api/atkind/callback/route.ts
+@@ -0,0 +1,37 @@
++import {cookies} from 'next/headers';
++import {connection,NextRequest,NextResponse} from 'next/server';
++import {createClient} from '@/lib/supabase/server';
++import {ssoConfig,unseal,seal,handshakeCookie,bridgeCookie,cookieOptions,opaque,backchannel,adminIdentityClient,nativeAddress} from '@/lib/atkind-sso';
++export async function GET(request:NextRequest){
++ await connection();
++ let stage='state';
++ try{
++  const c=ssoConfig(),jar=await cookies();
++  const state=unseal<{state:string;verifier:string;expires:number}>(jar.get(handshakeCookie)?.value,'handshake');
++  const code=request.nextUrl.searchParams.get('code');
++  if(!opaque(code)||request.nextUrl.searchParams.get('state')!==state.state)throw Error('Invalid handoff');
++  stage='exchange';const result=await backchannel('exchange',{code,verifier:state.verifier});
++  if(!/^[a-f0-9-]{36}$/i.test(result.subject)||!opaque(result.session))throw Error('Invalid identity');
++  stage='native_identity';const admin=adminIdentityClient(),email=nativeAddress(result.subject);
++  await admin.auth.admin.createUser({email,email_confirm:true,app_metadata:{atkind_issuer:c.issuer,atkind_subject:result.subject}});
++  const {data:link,error}=await admin.auth.admin.generateLink({type:'magiclink',email});
++  if(error||!link.properties?.hashed_token||link.user?.app_metadata?.atkind_issuer!==c.issuer||link.user.app_metadata.atkind_subject!==result.subject)throw Error('Native identity conflict');
++  stage='profile';
++  const {error:profileError}=await admin.from('players').upsert({id:link.user.id,full_name:String(result.displayName||'Player').slice(0,80),gender:'other',age:null,ball_type:'both',skill_level:'beginner',preferred_language:'english',credits_remaining:0,active_plan:'none',plan_expires_at:null,has_used_trial:false},{onConflict:'id',ignoreDuplicates:true});
++  if(profileError)throw profileError;
++  const {error:memoryError}=await admin.from('player_memory').upsert({player_id:link.user.id,playing_role:'unknown',key_strengths:[],current_struggles:[],recent_matches_summary:'',coach_relationship_notes:''},{onConflict:'player_id',ignoreDuplicates:true});
++  if(memoryError)throw memoryError;
++  stage='native_session';const native=await createClient();
++  const {data:verified,error:verifyError}=await native.auth.verifyOtp({type:'magiclink',token_hash:link.properties.hashed_token});
++  if(verifyError||!verified.session||verified.user?.id!==link.user.id)throw Error('Native session failed');
++  const expires=Math.min(Date.parse(result.expiresAt),(verified.session.expires_at||0)*1000);
++  if(!Number.isFinite(expires)||expires<=Date.now())throw Error('Handoff expired');
++  jar.set(bridgeCookie,seal({token:result.session,subject:result.subject,nativeUser:link.user.id,expires},'bridge'),{...cookieOptions(),maxAge:Math.floor((expires-Date.now())/1000)});
++  jar.set(handshakeCookie,'',{...cookieOptions(),maxAge:0});
++  return NextResponse.redirect(new URL('/home',c.origin),{headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
++ }catch{
++  console.error('[cricbuddy-sso] CALLBACK_FAILED',stage);
++  // A one-time code is never retried automatically after an ambiguous exchange.
++  return new NextResponse('CricBuddy connection failed. Return to Atkind Play Home and open CricBuddy again.',{status:503,headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
++ }
++}
+diff --git a/app/api/atkind/logout/route.ts b/app/api/atkind/logout/route.ts
+new file mode 100644
+--- /dev/null
++++ b/app/api/atkind/logout/route.ts
+@@ -0,0 +1,21 @@
++import {cookies} from 'next/headers';
++import {NextRequest,NextResponse} from 'next/server';
++import {createClient} from '@/lib/supabase/server';
++import {exactOrigin,readBridge,backchannel,bridgeCookie,cookieOptions,ssoConfig,isAtkindUser} from '@/lib/atkind-sso';
++export async function POST(request:NextRequest){
++ if(request.headers.get('origin')!==exactOrigin(process.env.NEXT_PUBLIC_APP_URL))return NextResponse.json({error:'Invalid origin'},{status:403});
++ try{
++  const native=await createClient();const {data:{user}}=await native.auth.getUser();
++  let homeUrl='/';
++  if(user&&isAtkindUser(user)){
++   homeUrl=ssoConfig().issuer+'/play';
++   // An already expired or missing bridge must not trap the user in a native session.
++   let bridge;
++   try { bridge=await readBridge(); } catch {}
++   if(bridge)await backchannel('revoke',{session:bridge.token});
++   (await cookies()).set(bridgeCookie,'',{...cookieOptions(),maxAge:0});
++  }
++  const {error}=await native.auth.signOut({scope:'local'});if(error)throw error;
++  return NextResponse.json({homeUrl},{headers:{'Cache-Control':'no-store'}});
++ }catch{return NextResponse.json({error:'Could not end the session.'},{status:503});}
++}
+diff --git a/components/AtkindReturnLink.tsx b/components/AtkindReturnLink.tsx
+new file mode 100644
+--- /dev/null
++++ b/components/AtkindReturnLink.tsx
+@@ -0,0 +1,5 @@
++import {readBridge,ssoConfig} from '@/lib/atkind-sso';
++export async function AtkindReturnLink(){
++ try{await readBridge();}catch{return null;}
++ return <div className="mx-auto max-w-md px-5 pt-3 text-center text-sm"><a href={ssoConfig().issuer+'/play'} className="font-semibold text-green-200 underline underline-offset-4">Return to Atkind Play Home</a></div>;
++}
+diff --git a/lib/supabase/server.ts b/lib/supabase/server.ts
+--- a/lib/supabase/server.ts
++++ b/lib/supabase/server.ts
+@@ -1,25 +1,26 @@
+-import "server-only";
+-
+-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+-import { cookies } from "next/headers";
+-import { getSupabasePublicConfig } from "./config";
+-
+-export async function createClient({ readOnly = false } = {}) {
+-  const { url, key } = getSupabasePublicConfig();
+-  const cookieStore = await cookies();
+-
+-  return createServerClient(url, key, {
+-    cookies: {
+-      getAll() {
+-        return cookieStore.getAll();
+-      },
+-      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+-        // Proxy refreshes sessions before Server Components read these cookies.
+-        if (readOnly) return;
+-        for (const { name, value, options } of cookiesToSet) {
+-          cookieStore.set(name, value, options);
+-        }
+-      },
+-    },
+-  });
+-}
++import "server-only";
++
++import { createServerClient, type CookieOptions } from "@supabase/ssr";
++import { cookies } from "next/headers";
++import { getSupabasePublicConfig } from "./config";
++
++export async function createClient({ readOnly = false } = {}) {
++  const { url, key } = getSupabasePublicConfig();
++  const cookieStore = await cookies();
++
++  return createServerClient(url, key, {
++    cookieOptions: { name: process.env.NEXT_PUBLIC_SUPABASE_COOKIE_NAME || 'cricbuddy-local-auth', httpOnly: true, sameSite: 'lax' },
++    cookies: {
++      getAll() {
++        return cookieStore.getAll();
++      },
++      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
++        // Proxy refreshes sessions before Server Components read these cookies.
++        if (readOnly) return;
++        for (const { name, value, options } of cookiesToSet) {
++          cookieStore.set(name, value, options);
++        }
++      },
++    },
++  });
++}
+diff --git a/lib/supabase/client.ts b/lib/supabase/client.ts
+--- a/lib/supabase/client.ts
++++ b/lib/supabase/client.ts
+@@ -1,7 +1,7 @@
+-import { createBrowserClient } from "@supabase/ssr";
+-import { getSupabasePublicConfig } from "./config";
+-
+-export function createClient() {
+-  const { url, key } = getSupabasePublicConfig();
+-  return createBrowserClient(url, key);
+-}
++import { createBrowserClient } from "@supabase/ssr";
++import { getSupabasePublicConfig } from "./config";
++
++export function createClient() {
++  const { url, key } = getSupabasePublicConfig();
++  return createBrowserClient(url, key, { cookieOptions: { name: process.env.NEXT_PUBLIC_SUPABASE_COOKIE_NAME || 'cricbuddy-local-auth' } });
++}
+diff --git a/lib/supabase/player.ts b/lib/supabase/player.ts
+--- a/lib/supabase/player.ts
++++ b/lib/supabase/player.ts
+@@ -1,57 +1,59 @@
+-import "server-only";
+-
+-import { redirect } from "next/navigation";
+-import { connection } from "next/server";
+-import { createClient } from "@/lib/supabase/server";
+-import type { PlayerProfile } from "@/types/database";
+-
+-export const playerFields =
+-  "id, full_name, gender, age, ball_type, skill_level, preferred_language, streak_count, last_active_date, form_rating, active_drill, credits_remaining, active_plan, plan_expires_at, has_used_trial";
+-
+-export async function requirePlayerSession() {
+-  // Supabase starts auth work in the background, so initialize it at request time.
+-  await connection();
+-  const supabase = await createClient({ readOnly: true });
+-  const { data: { user }, error } = await supabase.auth.getUser();
+-  if (error || !user) redirect("/");
+-  return { supabase, userId: user.id };
+-}
+-
+-export async function getPlayerProfile(
+-  supabase: Awaited<ReturnType<typeof createClient>>,
+-  userId: string,
+-): Promise<PlayerProfile> {
+-  const { data, error } = await supabase
+-    .from("players")
+-    .select(playerFields)
+-    .eq("id", userId)
+-    .maybeSingle();
+-
+-  if (error) throw error;
+-  if (!data) redirect("/onboarding");
+-
+-  const player = data as PlayerProfile;
+-  return {
+-    ...player,
+-    preferred_language: player.preferred_language ?? "hinglish",
+-    form_rating: player.form_rating ?? 65,
+-    streak_count: player.streak_count ?? 0,
+-    credits_remaining: player.credits_remaining ?? 0,
+-    active_plan: player.active_plan ?? "none",
+-    has_used_trial: player.has_used_trial ?? false,
+-  };
+-}
+-
+-export async function hasPlayerProfile(
+-  supabase: Awaited<ReturnType<typeof createClient>>,
+-  userId: string,
+-) {
+-  const { data, error } = await supabase
+-    .from("players")
+-    .select("id")
+-    .eq("id", userId)
+-    .maybeSingle();
+-
+-  if (error) throw error;
+-  return data !== null;
+-}
++import { verifiedPlayerUser } from "@/lib/atkind-sso";
++import "server-only";
++
++import { redirect } from "next/navigation";
++import { connection } from "next/server";
++import { createClient } from "@/lib/supabase/server";
++import type { PlayerProfile } from "@/types/database";
++
++export const playerFields =
++  "id, full_name, gender, age, ball_type, skill_level, preferred_language, streak_count, last_active_date, form_rating, active_drill, credits_remaining, active_plan, plan_expires_at, has_used_trial";
++
++export async function requirePlayerSession() {
++  // Supabase starts auth work in the background, so initialize it at request time.
++  await connection();
++  const supabase = await createClient({ readOnly: true });
++  const { data: { user }, error } = await verifiedPlayerUser(supabase);
++  if (error?.name === "AtkindSessionError") redirect(`${process.env.ATKIND_PLAY_ORIGIN}/tools/cricbuddy`);
++  if (error || !user) redirect("/");
++  return { supabase, userId: user.id };
++}
++
++export async function getPlayerProfile(
++  supabase: Awaited<ReturnType<typeof createClient>>,
++  userId: string,
++): Promise<PlayerProfile> {
++  const { data, error } = await supabase
++    .from("players")
++    .select(playerFields)
++    .eq("id", userId)
++    .maybeSingle();
++
++  if (error) throw error;
++  if (!data) redirect("/onboarding");
++
++  const player = data as PlayerProfile;
++  return {
++    ...player,
++    preferred_language: player.preferred_language ?? "hinglish",
++    form_rating: player.form_rating ?? 65,
++    streak_count: player.streak_count ?? 0,
++    credits_remaining: player.credits_remaining ?? 0,
++    active_plan: player.active_plan ?? "none",
++    has_used_trial: player.has_used_trial ?? false,
++  };
++}
++
++export async function hasPlayerProfile(
++  supabase: Awaited<ReturnType<typeof createClient>>,
++  userId: string,
++) {
++  const { data, error } = await supabase
++    .from("players")
++    .select("id")
++    .eq("id", userId)
++    .maybeSingle();
++
++  if (error) throw error;
++  return data !== null;
++}
+diff --git a/lib/onboarding.ts b/lib/onboarding.ts
+--- a/lib/onboarding.ts
++++ b/lib/onboarding.ts
+@@ -1,84 +1,84 @@
+-import type { PlayerProfile } from "@/types/database";
+-
+-export type PlayerSetup = Pick<
+-  PlayerProfile,
+-  "full_name" | "age" | "gender" | "ball_type" | "skill_level" | "preferred_language"
+->;
+-
+-export const MIN_AGE = 8;
+-export const MAX_AGE = 45;
+-export const MAX_NAME_LENGTH = 100;
+-export const STARTING_FORM = 68;
+-export const TRIAL_PRICE = 9;
+-export const TRIAL_DAYS = 3;
+-export const TRIAL_REPLIES = 40;
+-
+-export const genders = {
+-  male: "Male",
+-  female: "Female",
+-  other: "Other",
+-} satisfies Record<PlayerSetup["gender"], string>;
+-
+-export const ballFormats = {
+-  tennis: "Tennis / Turf Box",
+-  season: "Leather / Academy",
+-  both: "Both Formats",
+-} satisfies Record<PlayerSetup["ball_type"], string>;
+-
+-export const skillLevels = {
+-  beginner: "Gully / Starter",
+-  intermediate: "School / Club Regular",
+-  advanced: "District / Tournament Pro",
+-} satisfies Record<PlayerSetup["skill_level"], string>;
+-
+-export const coachLanguages = {
+-  hinglish: "Hinglish Bhai-Coach Vibe",
+-  english: "Pure English Pro Coach",
+-} satisfies Record<PlayerSetup["preferred_language"], string>;
+-
+-function isOption<T extends string>(options: Record<T, string>, value: unknown): value is T {
+-  return typeof value === "string" && Object.hasOwn(options, value);
+-}
+-
+-export type CoachPreferences = Pick<PlayerSetup, "ball_type" | "skill_level" | "preferred_language">;
+-
+-export function parseCoachPreferences(input: unknown): Partial<CoachPreferences> | null {
+-  if (typeof input !== "object" || input === null || Array.isArray(input)) return null;
+-
+-  const { ball_type, skill_level, preferred_language } = input as Record<string, unknown>;
+-  const preferences: Partial<CoachPreferences> = {};
+-
+-  if (ball_type !== undefined) {
+-    if (!isOption(ballFormats, ball_type)) return null;
+-    preferences.ball_type = ball_type;
+-  }
+-  if (skill_level !== undefined) {
+-    if (!isOption(skillLevels, skill_level)) return null;
+-    preferences.skill_level = skill_level;
+-  }
+-  if (preferred_language !== undefined) {
+-    if (!isOption(coachLanguages, preferred_language)) return null;
+-    preferences.preferred_language = preferred_language;
+-  }
+-
+-  return Object.keys(preferences).length ? preferences : null;
+-}
+-
+-export function parsePlayerSetup(input: unknown): PlayerSetup | null {
+-  if (typeof input !== "object" || input === null) return null;
+-
+-  const { full_name, age, gender, ball_type, skill_level, preferred_language } =
+-    input as Record<string, unknown>;
+-  const name = typeof full_name === "string" ? full_name.trim() : "";
+-
+-  if (
+-    !name || name.length > MAX_NAME_LENGTH || name.includes("\0") ||
+-    typeof age !== "number" || !Number.isInteger(age) || age < MIN_AGE || age > MAX_AGE ||
+-    !isOption(genders, gender) || !isOption(ballFormats, ball_type) ||
+-    !isOption(skillLevels, skill_level) || !isOption(coachLanguages, preferred_language)
+-  ) {
+-    return null;
+-  }
+-
+-  return { full_name: name, age, gender, ball_type, skill_level, preferred_language };
+-}
++import type { PlayerProfile } from "@/types/database";
++
++export type PlayerSetup = Pick<
++  PlayerProfile,
++  "full_name" | "gender" | "ball_type" | "skill_level" | "preferred_language"
++> & { age: number };
++
++export const MIN_AGE = 8;
++export const MAX_AGE = 45;
++export const MAX_NAME_LENGTH = 100;
++export const STARTING_FORM = 68;
++export const TRIAL_PRICE = 9;
++export const TRIAL_DAYS = 3;
++export const TRIAL_REPLIES = 40;
++
++export const genders = {
++  male: "Male",
++  female: "Female",
++  other: "Other",
++} satisfies Record<PlayerSetup["gender"], string>;
++
++export const ballFormats = {
++  tennis: "Tennis / Turf Box",
++  season: "Leather / Academy",
++  both: "Both Formats",
++} satisfies Record<PlayerSetup["ball_type"], string>;
++
++export const skillLevels = {
++  beginner: "Gully / Starter",
++  intermediate: "School / Club Regular",
++  advanced: "District / Tournament Pro",
++} satisfies Record<PlayerSetup["skill_level"], string>;
++
++export const coachLanguages = {
++  hinglish: "Hinglish Bhai-Coach Vibe",
++  english: "Pure English Pro Coach",
++} satisfies Record<PlayerSetup["preferred_language"], string>;
++
++function isOption<T extends string>(options: Record<T, string>, value: unknown): value is T {
++  return typeof value === "string" && Object.hasOwn(options, value);
++}
++
++export type CoachPreferences = Pick<PlayerSetup, "ball_type" | "skill_level" | "preferred_language">;
++
++export function parseCoachPreferences(input: unknown): Partial<CoachPreferences> | null {
++  if (typeof input !== "object" || input === null || Array.isArray(input)) return null;
++
++  const { ball_type, skill_level, preferred_language } = input as Record<string, unknown>;
++  const preferences: Partial<CoachPreferences> = {};
++
++  if (ball_type !== undefined) {
++    if (!isOption(ballFormats, ball_type)) return null;
++    preferences.ball_type = ball_type;
++  }
++  if (skill_level !== undefined) {
++    if (!isOption(skillLevels, skill_level)) return null;
++    preferences.skill_level = skill_level;
++  }
++  if (preferred_language !== undefined) {
++    if (!isOption(coachLanguages, preferred_language)) return null;
++    preferences.preferred_language = preferred_language;
++  }
++
++  return Object.keys(preferences).length ? preferences : null;
++}
++
++export function parsePlayerSetup(input: unknown): PlayerSetup | null {
++  if (typeof input !== "object" || input === null) return null;
++
++  const { full_name, age, gender, ball_type, skill_level, preferred_language } =
++    input as Record<string, unknown>;
++  const name = typeof full_name === "string" ? full_name.trim() : "";
++
++  if (
++    !name || name.length > MAX_NAME_LENGTH || name.includes("\0") ||
++    typeof age !== "number" || !Number.isInteger(age) || age < MIN_AGE || age > MAX_AGE ||
++    !isOption(genders, gender) || !isOption(ballFormats, ball_type) ||
++    !isOption(skillLevels, skill_level) || !isOption(coachLanguages, preferred_language)
++  ) {
++    return null;
++  }
++
++  return { full_name: name, age, gender, ball_type, skill_level, preferred_language };
++}
+diff --git a/proxy.ts b/proxy.ts
+--- a/proxy.ts
++++ b/proxy.ts
+@@ -1,28 +1,30 @@
+-import { createServerClient } from "@supabase/ssr";
+-import { NextResponse, type NextRequest } from "next/server";
+-import { getSupabasePublicConfig } from "@/lib/supabase/config";
+-
+-export async function proxy(request: NextRequest) {
+-  let response = NextResponse.next({ request });
+-  if (!request.cookies.getAll().some(({ name }) => name.startsWith("sb-") && /-auth-token(?:\.\d+)?$/.test(name))) {
+-    return response;
+-  }
+-
+-  const { url, key } = getSupabasePublicConfig();
+-  const supabase = createServerClient(url, key, {
+-    cookies: {
+-      getAll: () => request.cookies.getAll(),
+-      setAll(cookies, headers) {
+-        for (const { name, value } of cookies) request.cookies.set(name, value);
+-        response = NextResponse.next({ request });
+-        for (const { name, value, options } of cookies) response.cookies.set(name, value, options);
+-        for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+-      },
+-    },
+-  });
+-
+-  await supabase.auth.getClaims();
+-  return response;
+-}
+-
+-export const config = { matcher: ["/", "/onboarding", "/home", "/account", "/tutor"] };
++import { createServerClient } from "@supabase/ssr";
++import { NextResponse, type NextRequest } from "next/server";
++import { getSupabasePublicConfig } from "@/lib/supabase/config";
++
++export async function proxy(request: NextRequest) {
++  let response = NextResponse.next({ request });
++  const cookieName=process.env.NEXT_PUBLIC_SUPABASE_COOKIE_NAME || 'cricbuddy-local-auth';
++  if (!request.cookies.getAll().some(({ name }) => name===cookieName || name.startsWith(cookieName+'.'))) {
++    return response;
++  }
++
++  const { url, key } = getSupabasePublicConfig();
++  const supabase = createServerClient(url, key, {
++    cookieOptions: { name: cookieName, httpOnly: true, sameSite: 'lax' },
++    cookies: {
++      getAll: () => request.cookies.getAll(),
++      setAll(cookies, headers) {
++        for (const { name, value } of cookies) request.cookies.set(name, value);
++        response = NextResponse.next({ request });
++        for (const { name, value, options } of cookies) response.cookies.set(name, value, options);
++        for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
++      },
++    },
++  });
++
++  await supabase.auth.getClaims();
++  return response;
++}
++
++export const config = { matcher: ["/", "/onboarding", "/home", "/account", "/tutor"] };
+diff --git a/types/database.ts b/types/database.ts
+--- a/types/database.ts
++++ b/types/database.ts
+@@ -1,67 +1,67 @@
+-export interface PlayerProfile {
+-  id: string;
+-  full_name: string;
+-  gender: "male" | "female" | "other";
+-  age: number;
+-  ball_type: "tennis" | "season" | "both";
+-  skill_level: "beginner" | "intermediate" | "advanced";
+-  preferred_language: "english" | "hinglish";
+-  streak_count: number;
+-  last_active_date: string | null;
+-  form_rating: number;
+-  active_drill: string | null;
+-  credits_remaining: number;
+-  active_plan: string;
+-  plan_expires_at: string | null;
+-  has_used_trial: boolean;
+-}
+-
+-export interface CoachingSession {
+-  id: string;
+-  mode: string | null;
+-  session_title: string | null;
+-  summary_note: string | null;
+-  updated_at: string | null;
+-  created_at: string | null;
+-}
+-
+-export interface PlayerMemory {
+-  player_id: string;
+-  playing_role: string;
+-  key_strengths: string[];
+-  current_struggles: string[];
+-  recent_matches_summary: string;
+-  coach_relationship_notes: string;
+-}
+-
+-export interface AssistantCard {
+-  show: boolean;
+-  title: string;
+-  items: string[];
+-}
+-
+-export interface TutorTurnResponse {
+-  spoken_text: string;
+-  assistant_card: AssistantCard;
+-  suggested_replies: string[];
+-  avatar_state: "idle" | "listening" | "thinking" | "speaking" | "encouraging";
+-  session_title: string;
+-  summary_note: string;
+-  new_active_drill: string | null;
+-  memory_update: {
+-    playing_role?: string;
+-    add_strength?: string;
+-    add_struggle?: string;
+-    recent_matches_summary?: string;
+-    coach_relationship_notes?: string;
+-  };
+-}
+-
+-export type TutorMode = "general" | "fix_problem" | "practice_plan" | "pre_match";
+-export type TutorInputMode = "text" | "voice_dictation";
+-export type TutorStage = Pick<TutorTurnResponse, "spoken_text" | "assistant_card" | "suggested_replies" | "avatar_state" | "new_active_drill"> & {
+-  sessionId: string;
+-  mode: TutorMode;
+-  turnsCount: number;
+-  credits: number;
+-};
++export interface PlayerProfile {
++  id: string;
++  full_name: string;
++  gender: "male" | "female" | "other";
++  age: number | null;
++  ball_type: "tennis" | "season" | "both";
++  skill_level: "beginner" | "intermediate" | "advanced";
++  preferred_language: "english" | "hinglish";
++  streak_count: number;
++  last_active_date: string | null;
++  form_rating: number;
++  active_drill: string | null;
++  credits_remaining: number;
++  active_plan: string;
++  plan_expires_at: string | null;
++  has_used_trial: boolean;
++}
++
++export interface CoachingSession {
++  id: string;
++  mode: string | null;
++  session_title: string | null;
++  summary_note: string | null;
++  updated_at: string | null;
++  created_at: string | null;
++}
++
++export interface PlayerMemory {
++  player_id: string;
++  playing_role: string;
++  key_strengths: string[];
++  current_struggles: string[];
++  recent_matches_summary: string;
++  coach_relationship_notes: string;
++}
++
++export interface AssistantCard {
++  show: boolean;
++  title: string;
++  items: string[];
++}
++
++export interface TutorTurnResponse {
++  spoken_text: string;
++  assistant_card: AssistantCard;
++  suggested_replies: string[];
++  avatar_state: "idle" | "listening" | "thinking" | "speaking" | "encouraging";
++  session_title: string;
++  summary_note: string;
++  new_active_drill: string | null;
++  memory_update: {
++    playing_role?: string;
++    add_strength?: string;
++    add_struggle?: string;
++    recent_matches_summary?: string;
++    coach_relationship_notes?: string;
++  };
++}
++
++export type TutorMode = "general" | "fix_problem" | "practice_plan" | "pre_match";
++export type TutorInputMode = "text" | "voice_dictation";
++export type TutorStage = Pick<TutorTurnResponse, "spoken_text" | "assistant_card" | "suggested_replies" | "avatar_state" | "new_active_drill"> & {
++  sessionId: string;
++  mode: TutorMode;
++  turnsCount: number;
++  credits: number;
++};
+diff --git a/app/layout.tsx b/app/layout.tsx
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -1,22 +1,24 @@
+-﻿import type { Metadata, Viewport } from "next";
+-import "./globals.css";
+-
+-export const metadata: Metadata = {
+-  title: "CricBuddy",
+-  description:
+-    "Your personal 1-on-1 cricket coach, practice planner, and match mentor.",
+-  icons: { apple: "/icon-192.png" },
+-};
+-
+-export const viewport: Viewport = {
+-  themeColor: "#070B14",
+-  colorScheme: "dark",
+-};
+-
+-export default function RootLayout({ children }: LayoutProps<"/">) {
+-  return (
+-    <html lang="en">
+-      <body>{children}</body>
+-    </html>
+-  );
+-}
++﻿import type { Metadata, Viewport } from "next";
++import "./globals.css";
++import {Suspense} from 'react';
++import {AtkindReturnLink} from '@/components/AtkindReturnLink';
++
++export const metadata: Metadata = {
++  title: "CricBuddy",
++  description:
++    "Your personal 1-on-1 cricket coach, practice planner, and match mentor.",
++  icons: { apple: "/icon-192.png" },
++};
++
++export const viewport: Viewport = {
++  themeColor: "#070B14",
++  colorScheme: "dark",
++};
++
++export default function RootLayout({ children }: LayoutProps<"/">) {
++  return (
++    <html lang="en">
++      <body><Suspense fallback={null}><AtkindReturnLink/></Suspense>{children}</body>
++    </html>
++  );
++}
+diff --git a/app/page.tsx b/app/page.tsx
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -1,74 +1,75 @@
+-﻿import { Brain, CircleDot, Languages, ScanLine } from "lucide-react";
+-import Image from "next/image";
+-import { redirect } from "next/navigation";
+-import { Suspense } from "react";
+-import { GoogleSignIn } from "@/components/ui/google-sign-in";
+-import { hasPlayerProfile } from "@/lib/supabase/player";
+-import { createClient } from "@/lib/supabase/server";
+-
+-const benefits = [
+-  { Icon: Languages, label: "Speaks Hinglish & English" },
+-  { Icon: Brain, label: "Remembers Your Weaknesses" },
+-  { Icon: CircleDot, label: "Tennis & Season Ball Pro" },
+-];
+-
+-async function LandingSignIn({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+-  const query = await searchParams;
+-  let signInFailed = query.error === "auth_failed";
+-  let destination: "/home" | "/onboarding" | undefined;
+-
+-  try {
+-    const supabase = await createClient({ readOnly: true });
+-    const { data: { user } } = await supabase.auth.getUser();
+-    if (user) {
+-      destination = (await hasPlayerProfile(supabase, user.id)) ? "/home" : "/onboarding";
+-    }
+-  } catch (error) {
+-    console.error("CricBuddy sign-in check failed", error);
+-    signInFailed = true;
+-  }
+-
+-  if (destination) redirect(destination);
+-  return <GoogleSignIn signInFailed={signInFailed} />;
+-}
+-
+-export default function IndexPage({ searchParams }: PageProps<"/">) {
+-  return (
+-    <main className="stadium-shell mx-auto flex min-h-dvh max-w-md flex-col overflow-hidden border-x border-white/7">
+-      <header className="relative z-10 flex items-center gap-2.5 px-6 pt-6 text-lg font-extrabold tracking-tight">
+-        <Image src="/icon-192.png" alt="" width={32} height={32} className="rounded-lg" />
+-        <span>Cric<span className="text-turf">Buddy</span></span>
+-      </header>
+-
+-      <div className="relative mt-3 aspect-[1.65] w-full overflow-hidden" aria-hidden="true">
+-        <Image src="/stadium-night.webp" alt="" fill preload sizes="(max-width: 448px) 100vw, 448px" className="object-cover" />
+-        <div className="absolute inset-0 bg-linear-to-b from-stadium/60 via-transparent to-stadium" />
+-        <div className="absolute inset-0 bg-linear-to-t from-stadium via-transparent to-transparent" />
+-        <div className="absolute right-5 bottom-5 grid size-11 place-items-center rounded-xl border border-turf/40 bg-stadium/85 text-turf shadow-[0_0_28px_#22c55e55]">
+-          <ScanLine size={21} />
+-        </div>
+-      </div>
+-
+-      <div className="relative flex flex-1 flex-col px-6 pb-8">
+-        <h1 className="text-[clamp(2.05rem,8.9vw,2.85rem)] leading-[1.02] font-extrabold tracking-[-0.062em] text-slate-50">
+-          Your Personal 24/7 <span className="text-turf">Cricket Coach</span> &amp; Match Mentor
+-        </h1>
+-
+-        <ul className="mt-6 grid gap-2">
+-          {benefits.map(({ Icon, label }) => (
+-            <li key={label} className="flex w-fit items-center gap-2.5 rounded-full border border-white/9 bg-stadium-card px-3 py-2 text-sm font-medium text-slate-200">
+-              <Icon aria-hidden="true" size={16} className="text-turf" />
+-              {label}
+-            </li>
+-          ))}
+-        </ul>
+-
+-        <div className="mt-auto pt-8">
+-          <Suspense fallback={<button disabled className="stadium-cta">Continue with Google</button>}>
+-            <LandingSignIn searchParams={searchParams} />
+-          </Suspense>
+-        </div>
+-      </div>
+-    </main>
+-  );
+-}
++import { verifiedPlayerUser } from "@/lib/atkind-sso";
++﻿import { Brain, CircleDot, Languages, ScanLine } from "lucide-react";
++import Image from "next/image";
++import { redirect } from "next/navigation";
++import { Suspense } from "react";
++import { GoogleSignIn } from "@/components/ui/google-sign-in";
++import { hasPlayerProfile } from "@/lib/supabase/player";
++import { createClient } from "@/lib/supabase/server";
++
++const benefits = [
++  { Icon: Languages, label: "Speaks Hinglish & English" },
++  { Icon: Brain, label: "Remembers Your Weaknesses" },
++  { Icon: CircleDot, label: "Tennis & Season Ball Pro" },
++];
++
++async function LandingSignIn({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
++  const query = await searchParams;
++  let signInFailed = query.error === "auth_failed";
++  let destination: "/home" | "/onboarding" | undefined;
++
++  try {
++    const supabase = await createClient({ readOnly: true });
++    const { data: { user } } = await verifiedPlayerUser(supabase);
++    if (user) {
++      destination = (await hasPlayerProfile(supabase, user.id)) ? "/home" : "/onboarding";
++    }
++  } catch (error) {
++    console.error("CricBuddy sign-in check failed", error);
++    signInFailed = true;
++  }
++
++  if (destination) redirect(destination);
++  return <GoogleSignIn signInFailed={signInFailed} />;
++}
++
++export default function IndexPage({ searchParams }: PageProps<"/">) {
++  return (
++    <main className="stadium-shell mx-auto flex min-h-dvh max-w-md flex-col overflow-hidden border-x border-white/7">
++      <header className="relative z-10 flex items-center gap-2.5 px-6 pt-6 text-lg font-extrabold tracking-tight">
++        <Image src="/icon-192.png" alt="" width={32} height={32} className="rounded-lg" />
++        <span>Cric<span className="text-turf">Buddy</span></span>
++      </header>
++
++      <div className="relative mt-3 aspect-[1.65] w-full overflow-hidden" aria-hidden="true">
++        <Image src="/stadium-night.webp" alt="" fill preload sizes="(max-width: 448px) 100vw, 448px" className="object-cover" />
++        <div className="absolute inset-0 bg-linear-to-b from-stadium/60 via-transparent to-stadium" />
++        <div className="absolute inset-0 bg-linear-to-t from-stadium via-transparent to-transparent" />
++        <div className="absolute right-5 bottom-5 grid size-11 place-items-center rounded-xl border border-turf/40 bg-stadium/85 text-turf shadow-[0_0_28px_#22c55e55]">
++          <ScanLine size={21} />
++        </div>
++      </div>
++
++      <div className="relative flex flex-1 flex-col px-6 pb-8">
++        <h1 className="text-[clamp(2.05rem,8.9vw,2.85rem)] leading-[1.02] font-extrabold tracking-[-0.062em] text-slate-50">
++          Your Personal 24/7 <span className="text-turf">Cricket Coach</span> &amp; Match Mentor
++        </h1>
++
++        <ul className="mt-6 grid gap-2">
++          {benefits.map(({ Icon, label }) => (
++            <li key={label} className="flex w-fit items-center gap-2.5 rounded-full border border-white/9 bg-stadium-card px-3 py-2 text-sm font-medium text-slate-200">
++              <Icon aria-hidden="true" size={16} className="text-turf" />
++              {label}
++            </li>
++          ))}
++        </ul>
++
++        <div className="mt-auto pt-8">
++          <Suspense fallback={<button disabled className="stadium-cta">Continue with Google</button>}>
++            <LandingSignIn searchParams={searchParams} />
++          </Suspense>
++        </div>
++      </div>
++    </main>
++  );
++}
+diff --git a/app/onboarding/page.tsx b/app/onboarding/page.tsx
+--- a/app/onboarding/page.tsx
++++ b/app/onboarding/page.tsx
+@@ -1,25 +1,28 @@
+-﻿import { redirect } from "next/navigation";
+-import { Suspense } from "react";
+-import { hasPlayerProfile } from "@/lib/supabase/player";
+-import { createClient } from "@/lib/supabase/server";
+-import { OnboardingForm } from "./onboarding-form";
+-
+-async function ProtectedSetup() {
+-  const supabase = await createClient({ readOnly: true });
+-  const { data: { user }, error } = await supabase.auth.getUser();
+-
+-  if (error || !user) redirect("/");
+-  if (await hasPlayerProfile(supabase, user.id)) redirect("/home");
+-
+-  return <OnboardingForm />;
+-}
+-
+-export default function OnboardingPage() {
+-  return (
+-    <main className="stadium-shell mx-auto min-h-dvh max-w-md border-x border-white/7 px-6 pt-7 pb-8">
+-      <Suspense fallback={<p role="status" className="mt-10 text-center text-sm text-slate-400">Loading player setup…</p>}>
+-        <ProtectedSetup />
+-      </Suspense>
+-    </main>
+-  );
+-}
++import { verifiedPlayerUser } from "@/lib/atkind-sso";
++import { connection } from "next/server";
++﻿import { redirect } from "next/navigation";
++import { Suspense } from "react";
++import { hasPlayerProfile } from "@/lib/supabase/player";
++import { createClient } from "@/lib/supabase/server";
++import { OnboardingForm } from "./onboarding-form";
++
++async function ProtectedSetup() {
++  await connection();
++  const supabase = await createClient({ readOnly: true });
++  const { data: { user }, error } = await verifiedPlayerUser(supabase);
++
++  if (error || !user) redirect("/");
++  if (await hasPlayerProfile(supabase, user.id)) redirect("/home");
++
++  return <OnboardingForm />;
++}
++
++export default function OnboardingPage() {
++  return (
++    <main className="stadium-shell mx-auto min-h-dvh max-w-md border-x border-white/7 px-6 pt-7 pb-8">
++      <Suspense fallback={<p role="status" className="mt-10 text-center text-sm text-slate-400">Loading player setup…</p>}>
++        <ProtectedSetup />
++      </Suspense>
++    </main>
++  );
++}
+diff --git a/app/account/account-controls.tsx b/app/account/account-controls.tsx
+--- a/app/account/account-controls.tsx
++++ b/app/account/account-controls.tsx
+@@ -1,218 +1,218 @@
+-"use client";
+-
+-import { ArrowRight, CalendarDays, Flame, LogOut, Shield, Wallet } from "lucide-react";
+-import Image from "next/image";
+-import { useRef, useState, type FormEvent } from "react";
+-import { coachingDate, getPlanDetails, topUpPacks, type CoachingWallet, type TopUpPlan } from "@/lib/coaching";
+-import { ballFormats, coachLanguages, genders, skillLevels, type CoachPreferences } from "@/lib/onboarding";
+-import { createClient } from "@/lib/supabase/client";
+-import type { PlayerProfile } from "@/types/database";
+-
+-const preferenceFields = [
+-  { field: "ball_type", label: "Ball Format", options: ballFormats },
+-  { field: "skill_level", label: "Skill Level", options: skillLevels },
+-  { field: "preferred_language", label: "Coach Language", options: coachLanguages },
+-] as const;
+-
+-const packEntries = Object.entries(topUpPacks) as [TopUpPlan, (typeof topUpPacks)[TopUpPlan]][];
+-const panel = "rounded-3xl border border-white/10 bg-stadium-card/90 p-4 sm:p-5";
+-
+-type PlayerCardDetails = Pick<PlayerProfile, "full_name" | "age" | "gender" | "form_rating" | "streak_count">;
+-
+-function PlayerCard({ player, preferences }: { player: PlayerCardDetails; preferences: CoachPreferences }) {
+-  return (
+-    <section aria-labelledby="player-title" className="relative isolate overflow-hidden rounded-3xl border border-turf/45 bg-stadium-card p-5 shadow-[0_0_35px_#22c55e22]">
+-      <Image src="/stadium-night.webp" alt="" fill sizes="(max-width: 448px) 100vw, 400px" className="-z-20 object-cover opacity-35" />
+-      <div className="absolute inset-0 -z-10 bg-linear-to-br from-stadium/30 via-stadium-card/65 to-stadium-card" />
+-      <div className="flex items-start justify-between gap-3">
+-        <div>
+-          <h2 id="player-title" className="text-xs font-bold tracking-widest text-green-200 uppercase">Player Form Card</h2>
+-          <p className="mt-2 text-6xl leading-none font-black tracking-[-0.08em] text-turf tabular-nums">{player.form_rating}</p>
+-          <p className="mt-1 text-xs font-semibold text-slate-200">Overall Form Rating</p>
+-        </div>
+-        <div className="grid justify-items-end gap-2">
+-          <Shield size={38} strokeWidth={1.35} className="text-turf" aria-hidden="true" />
+-          <span className="stadium-stat text-xs font-semibold"><Flame size={14} className="text-orange-300" aria-hidden="true" /> {player.streak_count} day streak</span>
+-        </div>
+-      </div>
+-      <p className="mt-4 text-2xl font-black tracking-tight wrap-break-word">{player.full_name}</p>
+-      <p className="mt-1 text-sm text-slate-200">{player.age} years · {genders[player.gender]}</p>
+-      <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold [&>span]:rounded-full [&>span]:border [&>span]:border-turf/35 [&>span]:bg-stadium/60 [&>span]:px-2.5 [&>span]:py-1.5 [&>span]:text-green-100">
+-        <span>{ballFormats[preferences.ball_type]}</span>
+-        <span>{skillLevels[preferences.skill_level]}</span>
+-      </div>
+-    </section>
+-  );
+-}
+-
+-export function AccountControls({ player, preferences, wallet }: {
+-  player: PlayerCardDetails;
+-  preferences: CoachPreferences;
+-  wallet: CoachingWallet;
+-}) {
+-  const [draft, setDraft] = useState(preferences);
+-  const [savedPreferences, setSavedPreferences] = useState<CoachPreferences>();
+-  const [updatedWallet, setUpdatedWallet] = useState<CoachingWallet>();
+-  const [pending, setPending] = useState<"profile" | "signout" | TopUpPlan>();
+-  const [feedback, setFeedback] = useState<{ area: "profile" | "wallet" | "signout"; text: string; error?: boolean }>();
+-  const topUpRequests = useRef<Partial<Record<TopUpPlan, string>>>({});
+-  const saved = savedPreferences ?? preferences;
+-  const currentWallet = updatedWallet ?? wallet;
+-  const replyCount = currentWallet.credits_remaining;
+-  const plan = getPlanDetails(currentWallet.active_plan);
+-  const progressMax = Math.max(1, plan.replies, replyCount);
+-  const changed = preferenceFields.some(({ field }) => draft[field] !== saved[field]);
+-
+-  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+-    event.preventDefault();
+-    if (!changed || pending) return;
+-    setPending("profile");
+-    setFeedback(undefined);
+-    try {
+-      const response = await fetch("/api/account/profile", {
+-        method: "PATCH",
+-        headers: { "Content-Type": "application/json" },
+-        body: JSON.stringify(draft),
+-      });
+-      const body = await response.json();
+-      if (!response.ok) throw new Error(body.error);
+-      setSavedPreferences(body as CoachPreferences);
+-      setDraft(body as CoachPreferences);
+-      setFeedback({ area: "profile", text: "Coach preferences saved." });
+-    } catch (error) {
+-      setFeedback({ area: "profile", text: error instanceof Error ? error.message : "Couldn’t save your preferences.", error: true });
+-    } finally {
+-      setPending(undefined);
+-    }
+-  }
+-
+-  async function buyPack(planId: TopUpPlan) {
+-    if (pending) return;
+-    setPending(planId);
+-    setFeedback(undefined);
+-    try {
+-      const requestId = topUpRequests.current[planId] ?? crypto.randomUUID();
+-      topUpRequests.current[planId] = requestId;
+-      const response = await fetch("/api/account/topup", {
+-        method: "POST",
+-        headers: { "Content-Type": "application/json" },
+-        body: JSON.stringify({ plan: planId, requestId }),
+-      });
+-      const body = await response.json();
+-      if (!response.ok) throw new Error(body.error);
+-      delete topUpRequests.current[planId];
+-      setUpdatedWallet(body as CoachingWallet);
+-      setFeedback({ area: "wallet", text: `+${topUpPacks[planId].replies} coach replies added to your wallet.` });
+-    } catch (error) {
+-      setFeedback({ area: "wallet", text: error instanceof Error ? error.message : "Couldn’t top up your wallet.", error: true });
+-    } finally {
+-      setPending(undefined);
+-    }
+-  }
+-
+-  async function signOut() {
+-    if (pending) return;
+-    setPending("signout");
+-    setFeedback(undefined);
+-    try {
+-      const { error } = await createClient().auth.signOut();
+-      if (error) throw error;
+-      window.location.replace("/");
+-    } catch {
+-      setFeedback({ area: "signout", text: "Couldn’t sign out. Try again.", error: true });
+-      setPending(undefined);
+-    }
+-  }
+-
+-  return (
+-    <div className="space-y-5">
+-      <PlayerCard player={player} preferences={saved} />
+-
+-      <section className={panel} aria-labelledby="preferences-title">
+-        <h2 id="preferences-title" className="text-lg font-extrabold tracking-tight">Coach Preferences</h2>
+-        <form onSubmit={saveProfile} className="mt-3">
+-          <fieldset disabled={pending !== undefined} className="grid gap-3">
+-            <legend className="sr-only">Edit your profile and coach language</legend>
+-            {preferenceFields.map(({ field, label, options }) => (
+-              <label key={field} className="grid gap-1.5 text-sm font-semibold text-slate-200">
+-                {label}
+-                <select
+-                  value={draft[field]}
+-                  onChange={(event) => setDraft({ ...draft, [field]: event.target.value })}
+-                  className="min-h-11 w-full rounded-xl border border-white/15 bg-stadium px-3 text-base text-white focus-visible:outline-2 focus-visible:outline-turf"
+-                >
+-                  {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+-                </select>
+-              </label>
+-            ))}
+-            <button type="submit" disabled={!changed} className="stadium-cta disabled:opacity-50">
+-              {pending === "profile" ? "Saving…" : "Save Preferences"}
+-            </button>
+-          </fieldset>
+-          {feedback?.area === "profile" && <Feedback {...feedback} />}
+-        </form>
+-      </section>
+-
+-      <section className={panel} aria-labelledby="wallet-title">
+-        <div className="flex flex-wrap items-center justify-between gap-2">
+-          <h2 id="wallet-title" className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+-            <Wallet size={18} className="text-turf" aria-hidden="true" /> Coaching Wallet
+-          </h2>
+-          <span className="rounded-full bg-turf/10 px-2.5 py-1 text-xs font-bold text-green-200">{plan.title}</span>
+-        </div>
+-        <div className="mt-4 flex items-center gap-3">
+-          <p className="text-4xl font-black text-turf tabular-nums">{replyCount}</p>
+-          <label htmlFor="reply-balance" className="text-sm font-semibold text-slate-100">Personal Coach Replies Available</label>
+-        </div>
+-        <progress id="reply-balance" value={replyCount} max={progressMax} className="mt-3 block h-2 w-full overflow-hidden rounded-full bg-stadium [&::-moz-progress-bar]:bg-turf [&::-webkit-progress-bar]:bg-stadium [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-turf" />
+-        <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-slate-300">
+-          <CalendarDays size={15} aria-hidden="true" />
+-          {currentWallet.plan_expires_at ? (
+-            <>Plan expiry <time dateTime={currentWallet.plan_expires_at}>{coachingDate.format(new Date(currentWallet.plan_expires_at))}</time></>
+-          ) : "No expiry date"}
+-        </p>
+-      </section>
+-
+-      <section aria-labelledby="topup-title">
+-        <h2 id="topup-title" className="text-lg font-extrabold tracking-tight">Top Up Your Replies</h2>
+-        <p className="mt-1 mb-3 text-xs text-slate-400">MVP test mode. No payment is collected.</p>
+-        <ul className="grid gap-2.5">
+-          {packEntries.map(([planId, pack]) => (
+-            <li key={planId}>
+-              <button
+-                type="button"
+-                onClick={() => buyPack(planId)}
+-                disabled={pending !== undefined}
+-                aria-busy={pending === planId}
+-                className={`w-full rounded-2xl border bg-stadium-card p-3.5 text-left transition-colors hover:border-turf/70 focus-visible:outline-2 focus-visible:outline-turf disabled:opacity-65 ${planId === "nets_99" ? "border-turf/50" : "border-white/10"}`}
+-              >
+-                {pack.badge && <span className="mb-2 inline-block rounded-full bg-turf/12 px-2 py-1 text-[0.65rem] font-black tracking-wide text-green-200">{pack.badge}</span>}
+-                <span className="flex items-center justify-between gap-3">
+-                  <span>
+-                    <span className="block text-sm font-extrabold">{pack.title}</span>
+-                    <span className="mt-1 block text-xs text-slate-300">+{pack.replies} Coach Replies · {pack.days} days validity</span>
+-                  </span>
+-                  <span className="flex shrink-0 items-center gap-1 font-black text-turf tabular-nums">
+-                    {pending === planId ? "Adding…" : <>₹{pack.price} <ArrowRight size={15} aria-hidden="true" /></>}
+-                  </span>
+-                </span>
+-              </button>
+-            </li>
+-          ))}
+-        </ul>
+-        {feedback?.area === "wallet" && <Feedback {...feedback} />}
+-      </section>
+-
+-      <div>
+-        <button type="button" onClick={signOut} disabled={pending !== undefined} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-bold text-slate-200 hover:border-white/35 focus-visible:outline-2 focus-visible:outline-turf disabled:opacity-65">
+-          <LogOut size={17} aria-hidden="true" /> {pending === "signout" ? "Signing out…" : "Sign Out"}
+-        </button>
+-        {feedback?.area === "signout" && <Feedback {...feedback} />}
+-      </div>
+-    </div>
+-  );
+-}
+-
+-function Feedback({ text, error }: { text: string; error?: boolean }) {
+-  return <p role={error ? "alert" : "status"} className={`mt-2 text-sm ${error ? "text-rose-300" : "text-green-200"}`}>{text}</p>;
+-}
++"use client";
++
++import { ArrowRight, CalendarDays, Flame, LogOut, Shield, Wallet } from "lucide-react";
++import Image from "next/image";
++import { useRef, useState, type FormEvent } from "react";
++import { coachingDate, getPlanDetails, topUpPacks, type CoachingWallet, type TopUpPlan } from "@/lib/coaching";
++import { ballFormats, coachLanguages, genders, skillLevels, type CoachPreferences } from "@/lib/onboarding";
++import type { PlayerProfile } from "@/types/database";
++
++const preferenceFields = [
++  { field: "ball_type", label: "Ball Format", options: ballFormats },
++  { field: "skill_level", label: "Skill Level", options: skillLevels },
++  { field: "preferred_language", label: "Coach Language", options: coachLanguages },
++] as const;
++
++const packEntries = Object.entries(topUpPacks) as [TopUpPlan, (typeof topUpPacks)[TopUpPlan]][];
++const panel = "rounded-3xl border border-white/10 bg-stadium-card/90 p-4 sm:p-5";
++
++type PlayerCardDetails = Pick<PlayerProfile, "full_name" | "age" | "gender" | "form_rating" | "streak_count">;
++
++function PlayerCard({ player, preferences }: { player: PlayerCardDetails; preferences: CoachPreferences }) {
++  return (
++    <section aria-labelledby="player-title" className="relative isolate overflow-hidden rounded-3xl border border-turf/45 bg-stadium-card p-5 shadow-[0_0_35px_#22c55e22]">
++      <Image src="/stadium-night.webp" alt="" fill sizes="(max-width: 448px) 100vw, 400px" className="-z-20 object-cover opacity-35" />
++      <div className="absolute inset-0 -z-10 bg-linear-to-br from-stadium/30 via-stadium-card/65 to-stadium-card" />
++      <div className="flex items-start justify-between gap-3">
++        <div>
++          <h2 id="player-title" className="text-xs font-bold tracking-widest text-green-200 uppercase">Player Form Card</h2>
++          <p className="mt-2 text-6xl leading-none font-black tracking-[-0.08em] text-turf tabular-nums">{player.form_rating}</p>
++          <p className="mt-1 text-xs font-semibold text-slate-200">Overall Form Rating</p>
++        </div>
++        <div className="grid justify-items-end gap-2">
++          <Shield size={38} strokeWidth={1.35} className="text-turf" aria-hidden="true" />
++          <span className="stadium-stat text-xs font-semibold"><Flame size={14} className="text-orange-300" aria-hidden="true" /> {player.streak_count} day streak</span>
++        </div>
++      </div>
++      <p className="mt-4 text-2xl font-black tracking-tight wrap-break-word">{player.full_name}</p>
++      <p className="mt-1 text-sm text-slate-200">{player.age===null?'Age not provided':`${player.age} years`} · {genders[player.gender]}</p>
++      <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold [&>span]:rounded-full [&>span]:border [&>span]:border-turf/35 [&>span]:bg-stadium/60 [&>span]:px-2.5 [&>span]:py-1.5 [&>span]:text-green-100">
++        <span>{ballFormats[preferences.ball_type]}</span>
++        <span>{skillLevels[preferences.skill_level]}</span>
++      </div>
++    </section>
++  );
++}
++
++export function AccountControls({ player, preferences, wallet }: {
++  player: PlayerCardDetails;
++  preferences: CoachPreferences;
++  wallet: CoachingWallet;
++}) {
++  const [draft, setDraft] = useState(preferences);
++  const [savedPreferences, setSavedPreferences] = useState<CoachPreferences>();
++  const [updatedWallet, setUpdatedWallet] = useState<CoachingWallet>();
++  const [pending, setPending] = useState<"profile" | "signout" | TopUpPlan>();
++  const [feedback, setFeedback] = useState<{ area: "profile" | "wallet" | "signout"; text: string; error?: boolean }>();
++  const topUpRequests = useRef<Partial<Record<TopUpPlan, string>>>({});
++  const saved = savedPreferences ?? preferences;
++  const currentWallet = updatedWallet ?? wallet;
++  const replyCount = currentWallet.credits_remaining;
++  const plan = getPlanDetails(currentWallet.active_plan);
++  const progressMax = Math.max(1, plan.replies, replyCount);
++  const changed = preferenceFields.some(({ field }) => draft[field] !== saved[field]);
++
++  async function saveProfile(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault();
++    if (!changed || pending) return;
++    setPending("profile");
++    setFeedback(undefined);
++    try {
++      const response = await fetch("/api/account/profile", {
++        method: "PATCH",
++        headers: { "Content-Type": "application/json" },
++        body: JSON.stringify(draft),
++      });
++      const body = await response.json();
++      if (!response.ok) throw new Error(body.error);
++      setSavedPreferences(body as CoachPreferences);
++      setDraft(body as CoachPreferences);
++      setFeedback({ area: "profile", text: "Coach preferences saved." });
++    } catch (error) {
++      setFeedback({ area: "profile", text: error instanceof Error ? error.message : "Couldn’t save your preferences.", error: true });
++    } finally {
++      setPending(undefined);
++    }
++  }
++
++  async function buyPack(planId: TopUpPlan) {
++    if (pending) return;
++    setPending(planId);
++    setFeedback(undefined);
++    try {
++      const requestId = topUpRequests.current[planId] ?? crypto.randomUUID();
++      topUpRequests.current[planId] = requestId;
++      const response = await fetch("/api/account/topup", {
++        method: "POST",
++        headers: { "Content-Type": "application/json" },
++        body: JSON.stringify({ plan: planId, requestId }),
++      });
++      const body = await response.json();
++      if (!response.ok) throw new Error(body.error);
++      delete topUpRequests.current[planId];
++      setUpdatedWallet(body as CoachingWallet);
++      setFeedback({ area: "wallet", text: `+${topUpPacks[planId].replies} coach replies added to your wallet.` });
++    } catch (error) {
++      setFeedback({ area: "wallet", text: error instanceof Error ? error.message : "Couldn’t top up your wallet.", error: true });
++    } finally {
++      setPending(undefined);
++    }
++  }
++
++  async function signOut() {
++    if (pending) return;
++    setPending("signout");
++    setFeedback(undefined);
++    try {
++      const response=await fetch('/api/atkind/logout',{method:'POST'});
++      if(!response.ok)throw Error('Could not sign out');
++      const result=await response.json();
++      window.location.replace(result.homeUrl);
++    } catch {
++      setFeedback({ area: "signout", text: "Couldn’t sign out. Try again.", error: true });
++      setPending(undefined);
++    }
++  }
++
++  return (
++    <div className="space-y-5">
++      <PlayerCard player={player} preferences={saved} />
++
++      <section className={panel} aria-labelledby="preferences-title">
++        <h2 id="preferences-title" className="text-lg font-extrabold tracking-tight">Coach Preferences</h2>
++        <form onSubmit={saveProfile} className="mt-3">
++          <fieldset disabled={pending !== undefined} className="grid gap-3">
++            <legend className="sr-only">Edit your profile and coach language</legend>
++            {preferenceFields.map(({ field, label, options }) => (
++              <label key={field} className="grid gap-1.5 text-sm font-semibold text-slate-200">
++                {label}
++                <select
++                  value={draft[field]}
++                  onChange={(event) => setDraft({ ...draft, [field]: event.target.value })}
++                  className="min-h-11 w-full rounded-xl border border-white/15 bg-stadium px-3 text-base text-white focus-visible:outline-2 focus-visible:outline-turf"
++                >
++                  {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
++                </select>
++              </label>
++            ))}
++            <button type="submit" disabled={!changed} className="stadium-cta disabled:opacity-50">
++              {pending === "profile" ? "Saving…" : "Save Preferences"}
++            </button>
++          </fieldset>
++          {feedback?.area === "profile" && <Feedback {...feedback} />}
++        </form>
++      </section>
++
++      <section className={panel} aria-labelledby="wallet-title">
++        <div className="flex flex-wrap items-center justify-between gap-2">
++          <h2 id="wallet-title" className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
++            <Wallet size={18} className="text-turf" aria-hidden="true" /> Coaching Wallet
++          </h2>
++          <span className="rounded-full bg-turf/10 px-2.5 py-1 text-xs font-bold text-green-200">{plan.title}</span>
++        </div>
++        <div className="mt-4 flex items-center gap-3">
++          <p className="text-4xl font-black text-turf tabular-nums">{replyCount}</p>
++          <label htmlFor="reply-balance" className="text-sm font-semibold text-slate-100">Personal Coach Replies Available</label>
++        </div>
++        <progress id="reply-balance" value={replyCount} max={progressMax} className="mt-3 block h-2 w-full overflow-hidden rounded-full bg-stadium [&::-moz-progress-bar]:bg-turf [&::-webkit-progress-bar]:bg-stadium [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-turf" />
++        <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-slate-300">
++          <CalendarDays size={15} aria-hidden="true" />
++          {currentWallet.plan_expires_at ? (
++            <>Plan expiry <time dateTime={currentWallet.plan_expires_at}>{coachingDate.format(new Date(currentWallet.plan_expires_at))}</time></>
++          ) : "No expiry date"}
++        </p>
++      </section>
++
++      <section aria-labelledby="topup-title">
++        <h2 id="topup-title" className="text-lg font-extrabold tracking-tight">Top Up Your Replies</h2>
++        <p className="mt-1 mb-3 text-xs text-slate-400">MVP test mode. No payment is collected.</p>
++        <ul className="grid gap-2.5">
++          {packEntries.map(([planId, pack]) => (
++            <li key={planId}>
++              <button
++                type="button"
++                onClick={() => buyPack(planId)}
++                disabled={pending !== undefined}
++                aria-busy={pending === planId}
++                className={`w-full rounded-2xl border bg-stadium-card p-3.5 text-left transition-colors hover:border-turf/70 focus-visible:outline-2 focus-visible:outline-turf disabled:opacity-65 ${planId === "nets_99" ? "border-turf/50" : "border-white/10"}`}
++              >
++                {pack.badge && <span className="mb-2 inline-block rounded-full bg-turf/12 px-2 py-1 text-[0.65rem] font-black tracking-wide text-green-200">{pack.badge}</span>}
++                <span className="flex items-center justify-between gap-3">
++                  <span>
++                    <span className="block text-sm font-extrabold">{pack.title}</span>
++                    <span className="mt-1 block text-xs text-slate-300">+{pack.replies} Coach Replies · {pack.days} days validity</span>
++                  </span>
++                  <span className="flex shrink-0 items-center gap-1 font-black text-turf tabular-nums">
++                    {pending === planId ? "Adding…" : <>₹{pack.price} <ArrowRight size={15} aria-hidden="true" /></>}
++                  </span>
++                </span>
++              </button>
++            </li>
++          ))}
++        </ul>
++        {feedback?.area === "wallet" && <Feedback {...feedback} />}
++      </section>
++
++      <div>
++        <button type="button" onClick={signOut} disabled={pending !== undefined} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-bold text-slate-200 hover:border-white/35 focus-visible:outline-2 focus-visible:outline-turf disabled:opacity-65">
++          <LogOut size={17} aria-hidden="true" /> {pending === "signout" ? "Signing out…" : "Sign Out"}
++        </button>
++        {feedback?.area === "signout" && <Feedback {...feedback} />}
++      </div>
++    </div>
++  );
++}
++
++function Feedback({ text, error }: { text: string; error?: boolean }) {
++  return <p role={error ? "alert" : "status"} className={`mt-2 text-sm ${error ? "text-rose-300" : "text-green-200"}`}>{text}</p>;
++}
+diff --git a/app/api/tutor/route.ts b/app/api/tutor/route.ts
+--- a/app/api/tutor/route.ts
++++ b/app/api/tutor/route.ts
+@@ -1,199 +1,205 @@
+-import { randomUUID } from "node:crypto";
+-import { revalidatePath } from "next/cache";
+-import { createAdminClient } from "@/lib/supabase/admin";
+-import { createClient } from "@/lib/supabase/server";
+-import {
+-  changeReplyCredit, coachMessage, hasReplyCredit, isMissingTutorRpc, readReplyWallet, readSavedReply,
+-  releaseRpcReservation, saveReplyWithTables, updateReplyTables, type CoachMessage, type ReplyInput,
+-} from "@/lib/supabase/tutor-replies";
+-import { isTutorMode, tutorInputLimit, tutorModes } from "@/lib/tutor";
+-import { fallbackGreeting, generateCoachTurnJson } from "@/lib/tutor-coach";
+-import type { TutorMode, TutorStage, TutorTurnResponse } from "@/types/database";
+-
+-const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+-const isId = (value: unknown): value is string => typeof value === "string" && uuid.test(value);
+-const fail = (error: string, status: number) => Response.json({ error }, { status });
+-
+-function stage(turn: CoachMessage, sessionId: string, mode: TutorMode, turnsCount: number, credits: number) {
+-  return Response.json({ ...coachMessage(turn), sessionId, mode, turnsCount, credits } satisfies TutorStage);
+-}
+-
+-export async function POST(request: Request) {
+-  try {
+-    const supabase = await createClient();
+-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+-    if (authError || !user) return fail("UNAUTHORIZED", 401);
+-
+-    const body = await request.json().catch(() => null);
+-    if (!body || (body.action !== "start" && body.action !== "reply")) return fail("INVALID_ACTION", 400);
+-    const starting = body.action === "start";
+-    const inputMode: unknown = starting ? "text" : body.inputMode;
+-    if (inputMode !== "text" && inputMode !== "voice_dictation") return fail("INVALID_INPUT", 400);
+-    const userInput: string = typeof body.userInput === "string" ? body.userInput.trim() : "";
+-    if (starting ? !isTutorMode(body.mode) || (body.sessionId != null && !isId(body.sessionId)) ||
+-        (body.requestId != null && !isId(body.requestId)) :
+-        !isId(body.sessionId) || !userInput || userInput.length > tutorInputLimit ||
+-        (body.requestId != null && !isId(body.requestId))) {
+-      return fail("INVALID_INPUT", 400);
+-    }
+-
+-    const supabaseAdmin = createAdminClient();
+-    const requestedId = isId(body.sessionId) ? body.sessionId : null;
+-    const requestId = isId(body.requestId) ? body.requestId : randomUUID();
+-    const sessionId = requestedId ?? requestId;
+-    const { data: session, error: sessionError } = await supabaseAdmin.from("coaching_sessions")
+-      .select("mode, summary_note, turns_count")
+-      .eq("id", sessionId).eq("player_id", user.id).maybeSingle();
+-    if (sessionError) throw sessionError;
+-    if (requestedId && !session) return fail("SESSION_NOT_FOUND", 404);
+-    const mode: TutorMode = isTutorMode(session?.mode) ? session.mode : isTutorMode(body.mode) ? body.mode : "general";
+-
+-    const loadContext = async () => {
+-      const [profile, memory, history, currentSession] = await Promise.all([
+-        supabaseAdmin.from("players").select("full_name, gender, age, ball_type, skill_level, preferred_language, active_drill, credits_remaining")
+-          .eq("id", user.id).single(),
+-        supabaseAdmin.from("player_memory").select("playing_role, key_strengths, current_struggles, recent_matches_summary, coach_relationship_notes")
+-          .eq("player_id", user.id).maybeSingle(),
+-        supabaseAdmin.from("session_turns").select("user_input, coach_spoken_text").eq("session_id", sessionId)
+-          .eq("player_id", user.id).order("created_at", { ascending: false, nullsFirst: false })
+-          .order("id", { ascending: false }).limit(6),
+-        !starting ? supabaseAdmin.from("coaching_sessions").select("summary_note")
+-          .eq("id", sessionId).eq("player_id", user.id).single() : null,
+-      ]);
+-      if (profile.error || memory.error || history.error || currentSession?.error) {
+-        throw profile.error || memory.error || history.error || currentSession?.error;
+-      }
+-      const { credits_remaining, ...player } = profile.data;
+-      return {
+-        credits: credits_remaining ?? 0,
+-        context: {
+-          player: { ...player, preferred_language: player.preferred_language ?? "hinglish" },
+-          memory: memory.data,
+-          mode,
+-          summary: currentSession?.data?.summary_note ?? session?.summary_note ?? null,
+-          history: history.data.reverse(),
+-        },
+-      };
+-    };
+-
+-    if (starting) {
+-      const { context, credits } = await loadContext();
+-      const turn = await generateCoachTurnJson(context).catch((error: unknown) => {
+-        console.warn("CricBuddy greeting fallback", error instanceof Error ? error.name : "UnknownError");
+-        return fallbackGreeting(context);
+-      });
+-      if (!session) {
+-        const { error } = await supabaseAdmin.from("coaching_sessions").upsert({
+-          id: sessionId, player_id: user.id, mode, session_title: tutorModes[mode], turns_count: 0,
+-        }, { onConflict: "id", ignoreDuplicates: true });
+-        if (error) throw error;
+-        const { data: ownSession, error: lookupError } = await supabaseAdmin.from("coaching_sessions")
+-          .select("id").eq("id", sessionId).eq("player_id", user.id).maybeSingle();
+-        if (lookupError) throw lookupError;
+-        if (!ownSession) return fail("SESSION_NOT_FOUND", 404);
+-        revalidatePath("/home");
+-      }
+-      return stage({ ...turn, assistant_card: { show: false, title: "", items: [] }, new_active_drill: null }, sessionId, mode, session?.turns_count ?? 0, credits);
+-    }
+-
+-    const reservation = { target_player: user.id, target_session: sessionId, request_key: requestId };
+-    const input: ReplyInput = { turn_input: userInput, turn_input_mode: inputMode };
+-    const finish = { ...reservation, ...input };
+-    const replay = async () => {
+-      const saved = await readSavedReply(supabaseAdmin, reservation, input);
+-      if (!saved) return null;
+-      if (!saved.turn) return fail("REQUEST_CONFLICT", 409);
+-      const [wallet, current] = await Promise.all([
+-        readReplyWallet(supabaseAdmin, user.id),
+-        supabaseAdmin.from("coaching_sessions").select("turns_count").eq("id", sessionId).eq("player_id", user.id).single(),
+-      ]);
+-      if (current.error) throw current.error;
+-      return stage(saved.turn, sessionId, mode, current.data.turns_count ?? 0, wallet.credits_remaining ?? 0);
+-    };
+-
+-    const { data: status, error: reserveError } = await supabaseAdmin.rpc("reserve_cricbuddy_reply", reservation);
+-    let debit: "rpc" | "tables" | null = null;
+-    if (reserveError) {
+-      if (!isMissingTutorRpc(reserveError)) throw reserveError;
+-      const existing = await replay();
+-      if (existing) return existing;
+-      if (!hasReplyCredit(await readReplyWallet(supabaseAdmin, user.id))) return fail("NO_CREDITS", 402);
+-    } else {
+-      if (status === "NO_CREDITS") return fail("NO_CREDITS", 402);
+-      if (status === "NOT_FOUND") return fail("SESSION_NOT_FOUND", 404);
+-      if (status === "SESSION_BUSY") return fail("SESSION_BUSY", 409);
+-      if (status === "ALREADY_SAVED") return await replay() ?? fail("REQUEST_CONFLICT", 409);
+-      if (status !== "RESERVED") throw new Error("Unrecognized credit reservation status");
+-      debit = "rpc";
+-    }
+-
+-    let turn: TutorTurnResponse;
+-    let receipt: { turnsCount: number; credits: number } | null = null;
+-    const refund = async () => {
+-      if (debit === "tables") {
+-        await changeReplyCredit(supabaseAdmin, user.id, 1);
+-      } else if (debit === "rpc") {
+-        const { error } = await supabaseAdmin.rpc("finish_cricbuddy_reply", { ...finish, coach_response: null });
+-        if (isMissingTutorRpc(error)) {
+-          if (await releaseRpcReservation(supabaseAdmin, reservation)) await changeReplyCredit(supabaseAdmin, user.id, 1);
+-        } else if (error) {
+-          throw error;
+-        }
+-      }
+-      debit = null;
+-    };
+-
+-    try {
+-      const { context } = await loadContext();
+-      turn = await generateCoachTurnJson({ ...context, userInput, inputMode });
+-
+-      if (debit === "rpc") {
+-        const { data, error } = await supabaseAdmin.rpc("finish_cricbuddy_reply", { ...finish, coach_response: turn });
+-        if (isMissingTutorRpc(error)) {
+-          // The reservation already debited the wallet. Transfer ownership of the debit to the table path.
+-          if (!await releaseRpcReservation(supabaseAdmin, reservation)) return await replay() ?? fail("SESSION_BUSY", 409);
+-          debit = "tables";
+-        } else {
+-          if (error || !data) throw error ?? new Error("Credit reservation expired");
+-          receipt = data;
+-          debit = null;
+-        }
+-      }
+-
+-      if (!receipt) {
+-        let credits: number;
+-        if (debit === "tables") {
+-          credits = (await readReplyWallet(supabaseAdmin, user.id)).credits_remaining ?? 0;
+-        } else {
+-          const existing = await replay();
+-          if (existing) return existing;
+-          const balance = await changeReplyCredit(supabaseAdmin, user.id, -1);
+-          if (balance === null) return await replay() ?? fail("NO_CREDITS", 402);
+-          credits = balance;
+-          debit = "tables";
+-        }
+-        const createdAt = await saveReplyWithTables(supabaseAdmin, reservation, input, turn);
+-        if (!createdAt) {
+-          await refund();
+-          return await replay() ?? fail("REQUEST_CONFLICT", 409);
+-        }
+-        debit = null;
+-        const turnsCount = await updateReplyTables(supabaseAdmin, reservation, turn, createdAt).catch(() => {
+-          console.error("CricBuddy table fallback session count unavailable");
+-          return (session?.turns_count ?? 0) + 1;
+-        });
+-        receipt = { turnsCount, credits };
+-      }
+-    } catch (error) {
+-      await refund().catch(() => console.error("CricBuddy reply refund failed"));
+-      console.error("CricBuddy reply failed", error instanceof Error ? error.name : "DatabaseError");
+-      return fail("COACH_UNAVAILABLE", 503);
+-    }
+-    revalidatePath("/home");
+-    revalidatePath("/account");
+-    return stage(turn, sessionId, mode, receipt.turnsCount, receipt.credits);
+-  } catch (error) {
+-    console.error("CricBuddy tutor failed", error instanceof Error ? error.name : "DatabaseError");
+-    return fail("TUTOR_UNAVAILABLE", 500);
+-  }
+-}
++import { verifiedPlayerUser, isAtkindUser } from "@/lib/atkind-sso";
++import { randomUUID } from "node:crypto";
++import { revalidatePath } from "next/cache";
++import { createAdminClient } from "@/lib/supabase/admin";
++import { createClient } from "@/lib/supabase/server";
++import {
++  changeReplyCredit, coachMessage, hasReplyCredit, isMissingTutorRpc, readReplyWallet, readSavedReply,
++  releaseRpcReservation, saveReplyWithTables, updateReplyTables, type CoachMessage, type ReplyInput,
++} from "@/lib/supabase/tutor-replies";
++import { isTutorMode, tutorInputLimit, tutorModes } from "@/lib/tutor";
++import { fallbackGreeting, generateCoachTurnJson } from "@/lib/tutor-coach";
++import type { TutorMode, TutorStage, TutorTurnResponse } from "@/types/database";
++
++const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++const isId = (value: unknown): value is string => typeof value === "string" && uuid.test(value);
++const fail = (error: string, status: number) => Response.json({ error }, { status });
++
++function stage(turn: CoachMessage, sessionId: string, mode: TutorMode, turnsCount: number, credits: number) {
++  return Response.json({ ...coachMessage(turn), sessionId, mode, turnsCount, credits } satisfies TutorStage);
++}
++
++export async function POST(request: Request) {
++  try {
++    const supabase = await createClient();
++    const { data: { user }, error: authError } = await verifiedPlayerUser(supabase);
++    if (authError || !user) return fail("UNAUTHORIZED", 401);
++
++  // SSO AI remains paused until cross-app cost accounting is implemented.
++  if (process.env.CRICBUDDY_PAID_AI_ENABLED !== "true" || isAtkindUser(user)) {
++    return Response.json({ error: "AI is paused until cost accounting is ready." }, { status: 503 });
++  }
++
++    const body = await request.json().catch(() => null);
++    if (!body || (body.action !== "start" && body.action !== "reply")) return fail("INVALID_ACTION", 400);
++    const starting = body.action === "start";
++    const inputMode: unknown = starting ? "text" : body.inputMode;
++    if (inputMode !== "text" && inputMode !== "voice_dictation") return fail("INVALID_INPUT", 400);
++    const userInput: string = typeof body.userInput === "string" ? body.userInput.trim() : "";
++    if (starting ? !isTutorMode(body.mode) || (body.sessionId != null && !isId(body.sessionId)) ||
++        (body.requestId != null && !isId(body.requestId)) :
++        !isId(body.sessionId) || !userInput || userInput.length > tutorInputLimit ||
++        (body.requestId != null && !isId(body.requestId))) {
++      return fail("INVALID_INPUT", 400);
++    }
++
++    const supabaseAdmin = createAdminClient();
++    const requestedId = isId(body.sessionId) ? body.sessionId : null;
++    const requestId = isId(body.requestId) ? body.requestId : randomUUID();
++    const sessionId = requestedId ?? requestId;
++    const { data: session, error: sessionError } = await supabaseAdmin.from("coaching_sessions")
++      .select("mode, summary_note, turns_count")
++      .eq("id", sessionId).eq("player_id", user.id).maybeSingle();
++    if (sessionError) throw sessionError;
++    if (requestedId && !session) return fail("SESSION_NOT_FOUND", 404);
++    const mode: TutorMode = isTutorMode(session?.mode) ? session.mode : isTutorMode(body.mode) ? body.mode : "general";
++
++    const loadContext = async () => {
++      const [profile, memory, history, currentSession] = await Promise.all([
++        supabaseAdmin.from("players").select("full_name, gender, age, ball_type, skill_level, preferred_language, active_drill, credits_remaining")
++          .eq("id", user.id).single(),
++        supabaseAdmin.from("player_memory").select("playing_role, key_strengths, current_struggles, recent_matches_summary, coach_relationship_notes")
++          .eq("player_id", user.id).maybeSingle(),
++        supabaseAdmin.from("session_turns").select("user_input, coach_spoken_text").eq("session_id", sessionId)
++          .eq("player_id", user.id).order("created_at", { ascending: false, nullsFirst: false })
++          .order("id", { ascending: false }).limit(6),
++        !starting ? supabaseAdmin.from("coaching_sessions").select("summary_note")
++          .eq("id", sessionId).eq("player_id", user.id).single() : null,
++      ]);
++      if (profile.error || memory.error || history.error || currentSession?.error) {
++        throw profile.error || memory.error || history.error || currentSession?.error;
++      }
++      const { credits_remaining, ...player } = profile.data;
++      return {
++        credits: credits_remaining ?? 0,
++        context: {
++          player: { ...player, preferred_language: player.preferred_language ?? "hinglish" },
++          memory: memory.data,
++          mode,
++          summary: currentSession?.data?.summary_note ?? session?.summary_note ?? null,
++          history: history.data.reverse(),
++        },
++      };
++    };
++
++    if (starting) {
++      const { context, credits } = await loadContext();
++      const turn = await generateCoachTurnJson(context).catch((error: unknown) => {
++        console.warn("CricBuddy greeting fallback", error instanceof Error ? error.name : "UnknownError");
++        return fallbackGreeting(context);
++      });
++      if (!session) {
++        const { error } = await supabaseAdmin.from("coaching_sessions").upsert({
++          id: sessionId, player_id: user.id, mode, session_title: tutorModes[mode], turns_count: 0,
++        }, { onConflict: "id", ignoreDuplicates: true });
++        if (error) throw error;
++        const { data: ownSession, error: lookupError } = await supabaseAdmin.from("coaching_sessions")
++          .select("id").eq("id", sessionId).eq("player_id", user.id).maybeSingle();
++        if (lookupError) throw lookupError;
++        if (!ownSession) return fail("SESSION_NOT_FOUND", 404);
++        revalidatePath("/home");
++      }
++      return stage({ ...turn, assistant_card: { show: false, title: "", items: [] }, new_active_drill: null }, sessionId, mode, session?.turns_count ?? 0, credits);
++    }
++
++    const reservation = { target_player: user.id, target_session: sessionId, request_key: requestId };
++    const input: ReplyInput = { turn_input: userInput, turn_input_mode: inputMode };
++    const finish = { ...reservation, ...input };
++    const replay = async () => {
++      const saved = await readSavedReply(supabaseAdmin, reservation, input);
++      if (!saved) return null;
++      if (!saved.turn) return fail("REQUEST_CONFLICT", 409);
++      const [wallet, current] = await Promise.all([
++        readReplyWallet(supabaseAdmin, user.id),
++        supabaseAdmin.from("coaching_sessions").select("turns_count").eq("id", sessionId).eq("player_id", user.id).single(),
++      ]);
++      if (current.error) throw current.error;
++      return stage(saved.turn, sessionId, mode, current.data.turns_count ?? 0, wallet.credits_remaining ?? 0);
++    };
++
++    const { data: status, error: reserveError } = await supabaseAdmin.rpc("reserve_cricbuddy_reply", reservation);
++    let debit: "rpc" | "tables" | null = null;
++    if (reserveError) {
++      if (!isMissingTutorRpc(reserveError)) throw reserveError;
++      const existing = await replay();
++      if (existing) return existing;
++      if (!hasReplyCredit(await readReplyWallet(supabaseAdmin, user.id))) return fail("NO_CREDITS", 402);
++    } else {
++      if (status === "NO_CREDITS") return fail("NO_CREDITS", 402);
++      if (status === "NOT_FOUND") return fail("SESSION_NOT_FOUND", 404);
++      if (status === "SESSION_BUSY") return fail("SESSION_BUSY", 409);
++      if (status === "ALREADY_SAVED") return await replay() ?? fail("REQUEST_CONFLICT", 409);
++      if (status !== "RESERVED") throw new Error("Unrecognized credit reservation status");
++      debit = "rpc";
++    }
++
++    let turn: TutorTurnResponse;
++    let receipt: { turnsCount: number; credits: number } | null = null;
++    const refund = async () => {
++      if (debit === "tables") {
++        await changeReplyCredit(supabaseAdmin, user.id, 1);
++      } else if (debit === "rpc") {
++        const { error } = await supabaseAdmin.rpc("finish_cricbuddy_reply", { ...finish, coach_response: null });
++        if (isMissingTutorRpc(error)) {
++          if (await releaseRpcReservation(supabaseAdmin, reservation)) await changeReplyCredit(supabaseAdmin, user.id, 1);
++        } else if (error) {
++          throw error;
++        }
++      }
++      debit = null;
++    };
++
++    try {
++      const { context } = await loadContext();
++      turn = await generateCoachTurnJson({ ...context, userInput, inputMode });
++
++      if (debit === "rpc") {
++        const { data, error } = await supabaseAdmin.rpc("finish_cricbuddy_reply", { ...finish, coach_response: turn });
++        if (isMissingTutorRpc(error)) {
++          // The reservation already debited the wallet. Transfer ownership of the debit to the table path.
++          if (!await releaseRpcReservation(supabaseAdmin, reservation)) return await replay() ?? fail("SESSION_BUSY", 409);
++          debit = "tables";
++        } else {
++          if (error || !data) throw error ?? new Error("Credit reservation expired");
++          receipt = data;
++          debit = null;
++        }
++      }
++
++      if (!receipt) {
++        let credits: number;
++        if (debit === "tables") {
++          credits = (await readReplyWallet(supabaseAdmin, user.id)).credits_remaining ?? 0;
++        } else {
++          const existing = await replay();
++          if (existing) return existing;
++          const balance = await changeReplyCredit(supabaseAdmin, user.id, -1);
++          if (balance === null) return await replay() ?? fail("NO_CREDITS", 402);
++          credits = balance;
++          debit = "tables";
++        }
++        const createdAt = await saveReplyWithTables(supabaseAdmin, reservation, input, turn);
++        if (!createdAt) {
++          await refund();
++          return await replay() ?? fail("REQUEST_CONFLICT", 409);
++        }
++        debit = null;
++        const turnsCount = await updateReplyTables(supabaseAdmin, reservation, turn, createdAt).catch(() => {
++          console.error("CricBuddy table fallback session count unavailable");
++          return (session?.turns_count ?? 0) + 1;
++        });
++        receipt = { turnsCount, credits };
++      }
++    } catch (error) {
++      await refund().catch(() => console.error("CricBuddy reply refund failed"));
++      console.error("CricBuddy reply failed", error instanceof Error ? error.name : "DatabaseError");
++      return fail("COACH_UNAVAILABLE", 503);
++    }
++    revalidatePath("/home");
++    revalidatePath("/account");
++    return stage(turn, sessionId, mode, receipt.turnsCount, receipt.credits);
++  } catch (error) {
++    console.error("CricBuddy tutor failed", error instanceof Error ? error.name : "DatabaseError");
++    return fail("TUTOR_UNAVAILABLE", 500);
++  }
++}
+diff --git a/app/api/dictate/route.ts b/app/api/dictate/route.ts
+--- a/app/api/dictate/route.ts
++++ b/app/api/dictate/route.ts
+@@ -1,52 +1,58 @@
+-import { cleanDictationTranscript } from "@/lib/dictation-cleanup";
+-import { createGroqClient } from "@/lib/llm-config";
+-import { createClient } from "@/lib/supabase/server";
+-
+-const audioTypes = new Set(["audio/webm", "video/webm", "audio/mp4", "video/mp4", "audio/wav", "audio/x-wav"]);
+-const maxAudioBytes = 4 * 1024 * 1024;
+-const cricketSample = "Haan coach, aaj nets mein tennis ball aur leather season ball se batting bowling practice ki. Yorker, bouncer, inswing, outswing, cover drive, pull shot, spin, googly, footwork, head position, timing, crease, wicket.";
+-
+-// Groq's SDK types describe the default JSON response and omit verbose metadata.
+-type WhisperSegment = { text: string; no_speech_prob: number; avg_logprob: number };
+-
+-export async function POST(request: Request) {
+-  const supabase = await createClient();
+-  const { data: { user }, error } = await supabase.auth.getUser();
+-  if (error || !user) return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
+-  if (Number(request.headers.get("content-length")) > maxAudioBytes + 16384) {
+-    return Response.json({ error: "INVALID_AUDIO" }, { status: 413 });
+-  }
+-
+-  const form = await request.formData().catch(() => null);
+-  const audio = form?.get("audio");
+-  if (!(audio instanceof File) || !audio.size || audio.size > maxAudioBytes) {
+-    return Response.json({ error: "INVALID_AUDIO" }, { status: 400 });
+-  }
+-  const declaredType = audio.type.toLowerCase().split(";")[0];
+-  const extensionType = /\.(webm|mp4|wav)$/i.exec(audio.name)?.[1].toLowerCase();
+-  const type = declaredType && declaredType !== "application/octet-stream" ? declaredType : `audio/${extensionType}`;
+-  if (!audioTypes.has(type)) return Response.json({ error: "INVALID_AUDIO" }, { status: 400 });
+-
+-  try {
+-    const groq = createGroqClient(15000);
+-    const extension = type.includes("wav") ? "wav" : type.includes("mp4") ? "mp4" : "webm";
+-    const result = await groq.audio.transcriptions.create({
+-      file: new File([audio], `dictation.${extension}`, { type }),
+-      model: "whisper-large-v3",
+-      prompt: cricketSample,
+-      temperature: 0,
+-      response_format: "verbose_json",
+-      timestamp_granularities: ["segment"],
+-    }, { signal: request.signal });
+-    const { segments } = result as typeof result & { segments?: WhisperSegment[] };
+-    if (!Array.isArray(segments)) throw new Error("Missing Whisper segment metadata");
+-
+-    const speech = segments.filter((segment) => segment?.no_speech_prob <= 0.6 && segment.avg_logprob >= -1.2 && segment.text?.trim());
+-    const text = speech.map((segment) => segment.text.trim()).join(" ");
+-    return Response.json({
+-      text: await cleanDictationTranscript(text, speech.some((segment) => segment.avg_logprob < -0.55), request.signal),
+-    });
+-  } catch {
+-    return Response.json({ error: "DICTATION_UNAVAILABLE" }, { status: 502 });
+-  }
+-}
++import { verifiedPlayerUser, isAtkindUser } from "@/lib/atkind-sso";
++import { cleanDictationTranscript } from "@/lib/dictation-cleanup";
++import { createGroqClient } from "@/lib/llm-config";
++import { createClient } from "@/lib/supabase/server";
++
++const audioTypes = new Set(["audio/webm", "video/webm", "audio/mp4", "video/mp4", "audio/wav", "audio/x-wav"]);
++const maxAudioBytes = 4 * 1024 * 1024;
++const cricketSample = "Haan coach, aaj nets mein tennis ball aur leather season ball se batting bowling practice ki. Yorker, bouncer, inswing, outswing, cover drive, pull shot, spin, googly, footwork, head position, timing, crease, wicket.";
++
++// Groq's SDK types describe the default JSON response and omit verbose metadata.
++type WhisperSegment = { text: string; no_speech_prob: number; avg_logprob: number };
++
++export async function POST(request: Request) {
++  const supabase = await createClient();
++  const { data: { user }, error } = await verifiedPlayerUser(supabase);
++  if (error || !user) return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
++  // SSO AI remains paused until cross-app cost accounting is implemented.
++  if (process.env.CRICBUDDY_PAID_AI_ENABLED !== "true" || isAtkindUser(user)) {
++    return Response.json({ error: "AI is paused until cost accounting is ready." }, { status: 503 });
++  }
++
++  if (Number(request.headers.get("content-length")) > maxAudioBytes + 16384) {
++    return Response.json({ error: "INVALID_AUDIO" }, { status: 413 });
++  }
++
++  const form = await request.formData().catch(() => null);
++  const audio = form?.get("audio");
++  if (!(audio instanceof File) || !audio.size || audio.size > maxAudioBytes) {
++    return Response.json({ error: "INVALID_AUDIO" }, { status: 400 });
++  }
++  const declaredType = audio.type.toLowerCase().split(";")[0];
++  const extensionType = /\.(webm|mp4|wav)$/i.exec(audio.name)?.[1].toLowerCase();
++  const type = declaredType && declaredType !== "application/octet-stream" ? declaredType : `audio/${extensionType}`;
++  if (!audioTypes.has(type)) return Response.json({ error: "INVALID_AUDIO" }, { status: 400 });
++
++  try {
++    const groq = createGroqClient(15000);
++    const extension = type.includes("wav") ? "wav" : type.includes("mp4") ? "mp4" : "webm";
++    const result = await groq.audio.transcriptions.create({
++      file: new File([audio], `dictation.${extension}`, { type }),
++      model: "whisper-large-v3",
++      prompt: cricketSample,
++      temperature: 0,
++      response_format: "verbose_json",
++      timestamp_granularities: ["segment"],
++    }, { signal: request.signal });
++    const { segments } = result as typeof result & { segments?: WhisperSegment[] };
++    if (!Array.isArray(segments)) throw new Error("Missing Whisper segment metadata");
++
++    const speech = segments.filter((segment) => segment?.no_speech_prob <= 0.6 && segment.avg_logprob >= -1.2 && segment.text?.trim());
++    const text = speech.map((segment) => segment.text.trim()).join(" ");
++    return Response.json({
++      text: await cleanDictationTranscript(text, speech.some((segment) => segment.avg_logprob < -0.55), request.signal),
++    });
++  } catch {
++    return Response.json({ error: "DICTATION_UNAVAILABLE" }, { status: 502 });
++  }
++}
+diff --git a/app/api/tts/route.ts b/app/api/tts/route.ts
+--- a/app/api/tts/route.ts
++++ b/app/api/tts/route.ts
+@@ -1,66 +1,72 @@
+-import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
+-import { createClient } from "@/lib/supabase/server";
+-
+-const headers = { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" };
+-const escapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
+-
+-export async function POST(request: Request) {
+-  const supabase = await createClient();
+-  const { data: { user }, error } = await supabase.auth.getUser();
+-  if (error || !user) return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
+-
+-  const body = await request.json().catch(() => null);
+-  const text = typeof body?.text === "string" ? body.text.trim() : "";
+-  const language = body?.language;
+-  if (!text || text.length > 1000 || (language !== "hinglish" && language !== "english")) {
+-    return Response.json({ error: "INVALID_SPEECH" }, { status: 400 });
+-  }
+-  const locale = language === "hinglish" ? "hi-IN" : "en-IN";
+-  const voice = language === "hinglish" ? "hi-IN-MadhurNeural" : "en-IN-PrabhatNeural";
+-  const plainText = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+-  const escaped = plainText.replace(/[&<>"']/g, (character: string) => escapes[character]);
+-
+-  try {
+-    const azureKey = process.env.AZURE_SPEECH_KEY?.trim();
+-    if (azureKey) {
+-      const region = process.env.AZURE_SPEECH_REGION?.trim();
+-      if (!region || !/^[a-z0-9]+$/.test(region)) throw new Error("Invalid Azure speech region");
+-      const audio = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+-        method: "POST",
+-        headers: {
+-          "Ocp-Apim-Subscription-Key": azureKey,
+-          "Content-Type": "application/ssml+xml",
+-          "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+-        },
+-        body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${locale}"><voice name="${voice}">${escaped}</voice></speak>`,
+-        signal: AbortSignal.timeout(8000),
+-      });
+-      if (!audio.ok || !audio.body) throw new Error("Azure speech failed");
+-      return new Response(audio.body, { headers });
+-    }
+-
+-    const tts = new MsEdgeTTS();
+-    let timeout: ReturnType<typeof setTimeout> | undefined;
+-    try {
+-      const mp3 = await Promise.race([
+-        (async () => {
+-          await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+-          const { audioStream } = tts.toStream(escaped);
+-          const chunks: Buffer[] = [];
+-          for await (const chunk of audioStream) chunks.push(Buffer.from(chunk));
+-          return Buffer.concat(chunks);
+-        })(),
+-        new Promise<never>((_, reject) => {
+-          timeout = setTimeout(() => reject(new Error("Edge speech timed out")), 8000);
+-        }),
+-      ]);
+-      if (!mp3.length) throw new Error("Empty speech audio");
+-      return new Response(new Uint8Array(mp3), { headers });
+-    } finally {
+-      clearTimeout(timeout);
+-      tts.close();
+-    }
+-  } catch {
+-    return Response.json({ error: "VOICE_UNAVAILABLE" }, { status: 502 });
+-  }
+-}
++import { verifiedPlayerUser, isAtkindUser } from "@/lib/atkind-sso";
++import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
++import { createClient } from "@/lib/supabase/server";
++
++const headers = { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" };
++const escapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
++
++export async function POST(request: Request) {
++  const supabase = await createClient();
++  const { data: { user }, error } = await verifiedPlayerUser(supabase);
++  if (error || !user) return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
++
++  // SSO AI remains paused until cross-app cost accounting is implemented.
++  if (process.env.CRICBUDDY_PAID_AI_ENABLED !== "true" || isAtkindUser(user)) {
++    return Response.json({ error: "AI is paused until cost accounting is ready." }, { status: 503 });
++  }
++
++  const body = await request.json().catch(() => null);
++  const text = typeof body?.text === "string" ? body.text.trim() : "";
++  const language = body?.language;
++  if (!text || text.length > 1000 || (language !== "hinglish" && language !== "english")) {
++    return Response.json({ error: "INVALID_SPEECH" }, { status: 400 });
++  }
++  const locale = language === "hinglish" ? "hi-IN" : "en-IN";
++  const voice = language === "hinglish" ? "hi-IN-MadhurNeural" : "en-IN-PrabhatNeural";
++  const plainText = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
++  const escaped = plainText.replace(/[&<>"']/g, (character: string) => escapes[character]);
++
++  try {
++    const azureKey = process.env.AZURE_SPEECH_KEY?.trim();
++    if (azureKey) {
++      const region = process.env.AZURE_SPEECH_REGION?.trim();
++      if (!region || !/^[a-z0-9]+$/.test(region)) throw new Error("Invalid Azure speech region");
++      const audio = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
++        method: "POST",
++        headers: {
++          "Ocp-Apim-Subscription-Key": azureKey,
++          "Content-Type": "application/ssml+xml",
++          "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
++        },
++        body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${locale}"><voice name="${voice}">${escaped}</voice></speak>`,
++        signal: AbortSignal.timeout(8000),
++      });
++      if (!audio.ok || !audio.body) throw new Error("Azure speech failed");
++      return new Response(audio.body, { headers });
++    }
++
++    const tts = new MsEdgeTTS();
++    let timeout: ReturnType<typeof setTimeout> | undefined;
++    try {
++      const mp3 = await Promise.race([
++        (async () => {
++          await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
++          const { audioStream } = tts.toStream(escaped);
++          const chunks: Buffer[] = [];
++          for await (const chunk of audioStream) chunks.push(Buffer.from(chunk));
++          return Buffer.concat(chunks);
++        })(),
++        new Promise<never>((_, reject) => {
++          timeout = setTimeout(() => reject(new Error("Edge speech timed out")), 8000);
++        }),
++      ]);
++      if (!mp3.length) throw new Error("Empty speech audio");
++      return new Response(new Uint8Array(mp3), { headers });
++    } finally {
++      clearTimeout(timeout);
++      tts.close();
++    }
++  } catch {
++    return Response.json({ error: "VOICE_UNAVAILABLE" }, { status: 502 });
++  }
++}
+diff --git a/app/api/onboarding/route.ts b/app/api/onboarding/route.ts
+--- a/app/api/onboarding/route.ts
++++ b/app/api/onboarding/route.ts
+@@ -1,56 +1,60 @@
+-import { parsePlayerSetup, STARTING_FORM, TRIAL_DAYS, TRIAL_REPLIES } from "@/lib/onboarding";
+-import { createAdminClient } from "@/lib/supabase/admin";
+-import { createClient } from "@/lib/supabase/server";
+-import type { PlayerMemory, PlayerProfile } from "@/types/database";
+-
+-export async function POST(request: Request) {
+-  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
+-    return Response.json({ error: "Send a JSON player profile." }, { status: 415 });
+-  }
+-
+-  try {
+-    const supabase = await createClient();
+-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+-    if (authError || !user) {
+-      return Response.json({ error: "Sign in to start your trial." }, { status: 401 });
+-    }
+-
+-    const player = parsePlayerSetup(await request.json().catch(() => null));
+-    if (!player) {
+-      return Response.json({ error: "Check your player details." }, { status: 400 });
+-    }
+-
+-    const supabaseAdmin = createAdminClient();
+-    const profile: PlayerProfile = {
+-      ...player,
+-      id: user.id,
+-      streak_count: 0,
+-      last_active_date: null,
+-      form_rating: STARTING_FORM,
+-      active_drill: "Complete your first 3-minute Coach Assessment",
+-      credits_remaining: TRIAL_REPLIES,
+-      active_plan: "trial_9",
+-      plan_expires_at: new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+-      has_used_trial: true,
+-    };
+-    const memory: PlayerMemory = {
+-      player_id: user.id,
+-      playing_role: "unknown",
+-      key_strengths: [],
+-      current_struggles: [],
+-      recent_matches_summary: "",
+-      coach_relationship_notes: "New player at academy. Build trust and assess basics.",
+-    };
+-
+-    const { error } = await supabaseAdmin.rpc("activate_cricbuddy_trial", {
+-      player_profile: profile,
+-      initial_memory: memory,
+-    });
+-    if (error) throw error;
+-
+-    return Response.json({ success: true });
+-  } catch (error) {
+-    console.error("CricBuddy trial activation failed", error);
+-    return Response.json({ error: "Could not activate your trial. Try again." }, { status: 500 });
+-  }
+-}
++import { verifiedPlayerUser, isAtkindUser } from "@/lib/atkind-sso";
++import { parsePlayerSetup, STARTING_FORM, TRIAL_DAYS, TRIAL_REPLIES } from "@/lib/onboarding";
++import { createAdminClient } from "@/lib/supabase/admin";
++import { createClient } from "@/lib/supabase/server";
++import type { PlayerMemory, PlayerProfile } from "@/types/database";
++
++export async function POST(request: Request) {
++  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
++    return Response.json({ error: "Send a JSON player profile." }, { status: 415 });
++  }
++
++  try {
++    const supabase = await createClient();
++    const { data: { user }, error: authError } = await verifiedPlayerUser(supabase);
++    if (authError || !user) {
++      return Response.json({ error: "Sign in to start your trial." }, { status: 401 });
++    }
++
++    // SSO membership is owned by Atkind; native trial/top-up cannot grant access.
++    if (isAtkindUser(user)) return Response.json({ error: "Manage your membership in Atkind Play." }, { status: 403 });
++
++    const player = parsePlayerSetup(await request.json().catch(() => null));
++    if (!player) {
++      return Response.json({ error: "Check your player details." }, { status: 400 });
++    }
++
++    const supabaseAdmin = createAdminClient();
++    const profile: PlayerProfile = {
++      ...player,
++      id: user.id,
++      streak_count: 0,
++      last_active_date: null,
++      form_rating: STARTING_FORM,
++      active_drill: "Complete your first 3-minute Coach Assessment",
++      credits_remaining: TRIAL_REPLIES,
++      active_plan: "trial_9",
++      plan_expires_at: new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
++      has_used_trial: true,
++    };
++    const memory: PlayerMemory = {
++      player_id: user.id,
++      playing_role: "unknown",
++      key_strengths: [],
++      current_struggles: [],
++      recent_matches_summary: "",
++      coach_relationship_notes: "New player at academy. Build trust and assess basics.",
++    };
++
++    const { error } = await supabaseAdmin.rpc("activate_cricbuddy_trial", {
++      player_profile: profile,
++      initial_memory: memory,
++    });
++    if (error) throw error;
++
++    return Response.json({ success: true });
++  } catch (error) {
++    console.error("CricBuddy trial activation failed", error);
++    return Response.json({ error: "Could not activate your trial. Try again." }, { status: 500 });
++  }
++}
+diff --git a/app/api/account/profile/route.ts b/app/api/account/profile/route.ts
+--- a/app/api/account/profile/route.ts
++++ b/app/api/account/profile/route.ts
+@@ -1,40 +1,41 @@
+-import { revalidatePath } from "next/cache";
+-import { parseCoachPreferences } from "@/lib/onboarding";
+-import { createClient } from "@/lib/supabase/server";
+-
+-export async function PATCH(request: Request) {
+-  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
+-    return Response.json({ error: "Send JSON coach preferences." }, { status: 415 });
+-  }
+-
+-  try {
+-    const supabase = await createClient();
+-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+-    if (authError || !user) {
+-      return Response.json({ error: "Sign in to update your profile." }, { status: 401 });
+-    }
+-
+-    const preferences = parseCoachPreferences(await request.json().catch(() => null));
+-    if (!preferences) {
+-      return Response.json({ error: "Check your ball format, skill level, and coach language." }, { status: 400 });
+-    }
+-
+-    const { data, error } = await supabase
+-      .from("players")
+-      .update(preferences)
+-      .eq("id", user.id)
+-      .select("ball_type, skill_level, preferred_language")
+-      .maybeSingle();
+-    if (error) throw error;
+-    if (!data) {
+-      return Response.json({ error: "Set up your player first." }, { status: 404 });
+-    }
+-
+-    revalidatePath("/home");
+-    revalidatePath("/account");
+-    return Response.json({ ...data, preferred_language: data.preferred_language ?? "hinglish" });
+-  } catch (error) {
+-    console.error("CricBuddy profile update failed", error);
+-    return Response.json({ error: "Couldn’t save your preferences. Try again." }, { status: 500 });
+-  }
+-}
++import { verifiedPlayerUser } from "@/lib/atkind-sso";
++import { revalidatePath } from "next/cache";
++import { parseCoachPreferences } from "@/lib/onboarding";
++import { createClient } from "@/lib/supabase/server";
++
++export async function PATCH(request: Request) {
++  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
++    return Response.json({ error: "Send JSON coach preferences." }, { status: 415 });
++  }
++
++  try {
++    const supabase = await createClient();
++    const { data: { user }, error: authError } = await verifiedPlayerUser(supabase);
++    if (authError || !user) {
++      return Response.json({ error: "Sign in to update your profile." }, { status: 401 });
++    }
++
++    const preferences = parseCoachPreferences(await request.json().catch(() => null));
++    if (!preferences) {
++      return Response.json({ error: "Check your ball format, skill level, and coach language." }, { status: 400 });
++    }
++
++    const { data, error } = await supabase
++      .from("players")
++      .update(preferences)
++      .eq("id", user.id)
++      .select("ball_type, skill_level, preferred_language")
++      .maybeSingle();
++    if (error) throw error;
++    if (!data) {
++      return Response.json({ error: "Set up your player first." }, { status: 404 });
++    }
++
++    revalidatePath("/home");
++    revalidatePath("/account");
++    return Response.json({ ...data, preferred_language: data.preferred_language ?? "hinglish" });
++  } catch (error) {
++    console.error("CricBuddy profile update failed", error);
++    return Response.json({ error: "Couldn’t save your preferences. Try again." }, { status: 500 });
++  }
++}
+diff --git a/app/api/account/topup/route.ts b/app/api/account/topup/route.ts
+--- a/app/api/account/topup/route.ts
++++ b/app/api/account/topup/route.ts
+@@ -1,39 +1,43 @@
+-import { revalidatePath } from "next/cache";
+-import { isTopUpPlan } from "@/lib/coaching";
+-import { createClient } from "@/lib/supabase/server";
+-import { creditCoachPack } from "@/lib/supabase/topup";
+-
+-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+-
+-export async function POST(request: Request) {
+-  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
+-    return Response.json({ error: "Send a JSON top-up request." }, { status: 415 });
+-  }
+-
+-  try {
+-    const supabase = await createClient();
+-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+-    if (authError || !user) {
+-      return Response.json({ error: "Sign in to top up your wallet." }, { status: 401 });
+-    }
+-
+-    const input = await request.json().catch(() => null);
+-    const { plan, requestId } = input ?? {};
+-    if (!isTopUpPlan(plan) || typeof requestId !== "string" || !uuid.test(requestId)) {
+-      return Response.json({ error: "Choose a valid top-up pack." }, { status: 400 });
+-    }
+-
+-    // Razorpay verification can supply the trusted player, pack, and order identity here.
+-    const wallet = await creditCoachPack(user.id, plan, requestId);
+-    if (!wallet) {
+-      return Response.json({ error: "Set up your player first." }, { status: 404 });
+-    }
+-
+-    revalidatePath("/home");
+-    revalidatePath("/account");
+-    return Response.json(wallet);
+-  } catch (error) {
+-    console.error("CricBuddy wallet top-up failed", error);
+-    return Response.json({ error: "Couldn’t top up your wallet. Try again." }, { status: 500 });
+-  }
+-}
++import { verifiedPlayerUser, isAtkindUser } from "@/lib/atkind-sso";
++import { revalidatePath } from "next/cache";
++import { isTopUpPlan } from "@/lib/coaching";
++import { createClient } from "@/lib/supabase/server";
++import { creditCoachPack } from "@/lib/supabase/topup";
++
++const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
++
++export async function POST(request: Request) {
++  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
++    return Response.json({ error: "Send a JSON top-up request." }, { status: 415 });
++  }
++
++  try {
++    const supabase = await createClient();
++    const { data: { user }, error: authError } = await verifiedPlayerUser(supabase);
++    if (authError || !user) {
++      return Response.json({ error: "Sign in to top up your wallet." }, { status: 401 });
++    }
++
++    // SSO membership is owned by Atkind; native trial/top-up cannot grant access.
++    if (isAtkindUser(user)) return Response.json({ error: "Manage your membership in Atkind Play." }, { status: 403 });
++
++    const input = await request.json().catch(() => null);
++    const { plan, requestId } = input ?? {};
++    if (!isTopUpPlan(plan) || typeof requestId !== "string" || !uuid.test(requestId)) {
++      return Response.json({ error: "Choose a valid top-up pack." }, { status: 400 });
++    }
++
++    // Razorpay verification can supply the trusted player, pack, and order identity here.
++    const wallet = await creditCoachPack(user.id, plan, requestId);
++    if (!wallet) {
++      return Response.json({ error: "Set up your player first." }, { status: 404 });
++    }
++
++    revalidatePath("/home");
++    revalidatePath("/account");
++    return Response.json(wallet);
++  } catch (error) {
++    console.error("CricBuddy wallet top-up failed", error);
++    return Response.json({ error: "Couldn’t top up your wallet. Try again." }, { status: 500 });
++  }
++}
+diff --git a/app/api/home/complete-drill/route.ts b/app/api/home/complete-drill/route.ts
+--- a/app/api/home/complete-drill/route.ts
++++ b/app/api/home/complete-drill/route.ts
+@@ -1,40 +1,41 @@
+-import { revalidatePath } from "next/cache";
+-import { createAdminClient } from "@/lib/supabase/admin";
+-import { createClient } from "@/lib/supabase/server";
+-
+-export async function POST(request: Request) {
+-  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
+-    return Response.json({ error: "Send a JSON drill completion." }, { status: 415 });
+-  }
+-
+-  try {
+-    const supabase = await createClient();
+-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+-    if (authError || !user) {
+-      return Response.json({ error: "Sign in to complete your drill." }, { status: 401 });
+-    }
+-
+-    const input = await request.json().catch(() => null);
+-    const drill: unknown = input?.drill;
+-    if (typeof drill !== "string" || !drill.trim()) {
+-      return Response.json({ error: "Choose an active drill." }, { status: 400 });
+-    }
+-
+-    const supabaseAdmin = createAdminClient();
+-    const { data, error } = await supabaseAdmin.rpc("complete_cricbuddy_drill", {
+-      target_player: user.id,
+-      expected_drill: drill,
+-    }).maybeSingle();
+-    if (error) throw error;
+-    if (!data) {
+-      return Response.json({ error: "This drill is no longer active. Refresh Home to see your latest mission." }, { status: 409 });
+-    }
+-
+-    revalidatePath("/home");
+-    revalidatePath("/account");
+-    return Response.json(data);
+-  } catch (error) {
+-    console.error("CricBuddy drill completion failed", error);
+-    return Response.json({ error: "Couldn’t complete your drill. Try again." }, { status: 500 });
+-  }
+-}
++import { verifiedPlayerUser } from "@/lib/atkind-sso";
++import { revalidatePath } from "next/cache";
++import { createAdminClient } from "@/lib/supabase/admin";
++import { createClient } from "@/lib/supabase/server";
++
++export async function POST(request: Request) {
++  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
++    return Response.json({ error: "Send a JSON drill completion." }, { status: 415 });
++  }
++
++  try {
++    const supabase = await createClient();
++    const { data: { user }, error: authError } = await verifiedPlayerUser(supabase);
++    if (authError || !user) {
++      return Response.json({ error: "Sign in to complete your drill." }, { status: 401 });
++    }
++
++    const input = await request.json().catch(() => null);
++    const drill: unknown = input?.drill;
++    if (typeof drill !== "string" || !drill.trim()) {
++      return Response.json({ error: "Choose an active drill." }, { status: 400 });
++    }
++
++    const supabaseAdmin = createAdminClient();
++    const { data, error } = await supabaseAdmin.rpc("complete_cricbuddy_drill", {
++      target_player: user.id,
++      expected_drill: drill,
++    }).maybeSingle();
++    if (error) throw error;
++    if (!data) {
++      return Response.json({ error: "This drill is no longer active. Refresh Home to see your latest mission." }, { status: 409 });
++    }
++
++    revalidatePath("/home");
++    revalidatePath("/account");
++    return Response.json(data);
++  } catch (error) {
++    console.error("CricBuddy drill completion failed", error);
++    return Response.json({ error: "Couldn’t complete your drill. Try again." }, { status: 500 });
++  }
++}

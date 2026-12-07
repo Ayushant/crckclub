@@ -8,7 +8,7 @@ export async function GET() {
   const { user } = await verifiedUser();
   if (!user) return jsonError('Sign in to view your pass.', 401);
   let admin;
-  try { admin = adminDb(); } catch { return jsonError('Pass information is temporarily unavailable.', 503); }
+  try { admin = adminDb(); } catch { return jsonError("Pass information is not working right now.", 503); }
   const now = new Date().toISOString();
   const [{ data: periods, error: periodError }, { data: orders, error: orderError }] = await Promise.all([
     admin.from('v1_pass_periods').select('id,tier,starts_at,ends_at,status,version').eq('user_id', user.id).neq('status', 'revoked').gt('ends_at', now).order('starts_at'),

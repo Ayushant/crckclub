@@ -26,5 +26,5 @@ export async function GET(request:NextRequest){
       try{const url=new URL(post.source_url);return url.protocol==='https:'&&url.hostname.toLowerCase()===post.source_host;}catch{return false;}
     }).map(post=>({...post,source_name:labels.get(post.source_host)}));
     return NextResponse.json({posts,page:page.data,hasMore:(count??0)>offset+10},{headers:{'cache-control':'public, max-age=30'}});
-  }catch{return jsonError('Explore is temporarily unavailable. Try again.',503);}
+  }catch{return jsonError("Explore is not working right now. Try again.",503);}
 }

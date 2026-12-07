@@ -8,7 +8,7 @@ async function find(id:string) {
   if (context instanceof NextResponse) return context;
   const {data,error}=await context.admin.from('v1_cricbuddy_plans').select('*').eq('id',id).eq('user_id',context.userId).is('deleted_at',null).maybeSingle();
   if (error) return jsonError('Could not load your plan. Try again.',503);
-  if (!data) return jsonError('Plan unavailable.',404);
+  if (!data) return jsonError("Plan not available right now.",404);
   return {context,plan:data};
 }
 export async function GET(_request:NextRequest,{params}:Params){const {id}=await params;if(!z.uuid().safeParse(id).success)return jsonError('Invalid plan.',400);const result=await find(id);if(result instanceof NextResponse)return result;return NextResponse.json({plan:result.plan},{headers:noStore});}

@@ -1,0 +1,3114 @@
+{
+  "catalogueVersion": "1.0.0-draft",
+  "status": "draft_not_approved",
+  "notice": "Original draft exercise descriptions and trial timing for synthetic software tests. Not a reviewed prescription. Do not publish without independent review of content, age scope, dosage, program and alternatives.",
+  "exercises": [
+    {
+      "id": "easy-walk",
+      "name": "Easy walking",
+      "phase": "warmup",
+      "pattern": "locomotion",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 90,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Walk at an easy pace in a clear area.",
+        "Keep steps relaxed and gradually settle into a comfortable rhythm."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "march-warm",
+      "name": "Gentle march",
+      "phase": "warmup",
+      "pattern": "locomotion",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Stand comfortably with feet under hips.",
+        "Lift one foot at a time without rushing; use support if needed."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "arm-sweep",
+      "name": "Gentle arm swings",
+      "phase": "warmup",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Stand or sit comfortably.",
+        "Swing arms forward and back within a comfortable range, without forcing the shoulders."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "ankle-warm",
+      "name": "Ankle movement",
+      "phase": "warmup",
+      "pattern": "lower-mobility",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Sit or stand with reliable support.",
+        "Slowly move each ankle up and down within its comfortable range."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "side-warm",
+      "name": "Easy side steps",
+      "phase": "warmup",
+      "pattern": "coordination",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Keep a small, clear space to either side.",
+        "Step sideways and bring the other foot close; reverse gently."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "slow-walk",
+      "name": "Slow walking recovery",
+      "phase": "cooldown",
+      "pattern": "locomotion",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 90,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Gradually slow your steps.",
+        "Let your breathing settle; stop and sit safely if you feel unwell."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "relaxed-breath",
+      "name": "Relaxed breathing",
+      "phase": "cooldown",
+      "pattern": "recovery",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Choose a comfortable position.",
+        "Breathe normally and slowly without holding your breath."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "shoulder-release",
+      "name": "Shoulder relaxation",
+      "phase": "cooldown",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Let both arms hang loosely.",
+        "Gently lift and release the shoulders; do not pull into a stretch."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "calf-easy",
+      "name": "Gentle calf stretch",
+      "phase": "cooldown",
+      "pattern": "lower-mobility",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Face a stable wall and place hands on it.",
+        "Step one foot back and keep the heel comfortably down; change sides without bouncing."
+      ],
+      "setup": "stable wall",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_STRENGTH",
+        "WHO"
+      ]
+    },
+    {
+      "id": "play-follow",
+      "name": "Follow the leader",
+      "phase": "main",
+      "pattern": "play",
+      "ageGroups": [
+        "under5"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "An adult models slow, simple movements in a clear space.",
+        "Let the child copy or choose a different movement and stop whenever they wish."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "caregiver-active",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO_PLAY",
+        "CDC_CHILD"
+      ]
+    },
+    {
+      "id": "play-dance",
+      "name": "Music and movement",
+      "phase": "main",
+      "pattern": "play",
+      "ageGroups": [
+        "under5"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "Play music at a comfortable volume.",
+        "Invite the child to sway, step or clap freely with a caregiver."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "caregiver-active",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO_PLAY",
+        "CDC_CHILD"
+      ]
+    },
+    {
+      "id": "play-colours",
+      "name": "Colour walk",
+      "phase": "main",
+      "pattern": "play",
+      "ageGroups": [
+        "under5"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "Point to a nearby colour in a safe clear space.",
+        "Walk together to it and choose another colour."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "caregiver-active",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO_PLAY",
+        "CDC_CHILD"
+      ]
+    },
+    {
+      "id": "play-reach",
+      "name": "Reach and wave",
+      "phase": "main",
+      "pattern": "play",
+      "ageGroups": [
+        "under5"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "A caregiver demonstrates reaching and waving within a comfortable range.",
+        "Let the child choose the movements, with no forced stretching."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "caregiver-active",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO_PLAY",
+        "CDC_CHILD"
+      ]
+    },
+    {
+      "id": "play-copy",
+      "name": "Copy my steps",
+      "phase": "main",
+      "pattern": "play",
+      "ageGroups": [
+        "under5"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "An adult demonstrates one or two slow steps.",
+        "Invite the child to copy at their own pace."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "caregiver-active",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO_PLAY",
+        "CDC_CHILD"
+      ]
+    },
+    {
+      "id": "play-animal",
+      "name": "Animal movement game",
+      "phase": "main",
+      "pattern": "play",
+      "ageGroups": [
+        "under5"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "Choose an animal and imitate its easy movements while standing or walking.",
+        "Avoid difficult poses, jumping from heights or forced positions."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "caregiver-active",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO_PLAY",
+        "CDC_CHILD"
+      ]
+    },
+    {
+      "id": "play-start",
+      "name": "Hello movement",
+      "phase": "warmup",
+      "pattern": "play",
+      "ageGroups": [
+        "under5"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "An adult invites the child to move freely in a clear space.",
+        "Start with relaxed steps or arm movements."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "caregiver-active",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO_PLAY",
+        "CDC_CHILD"
+      ]
+    },
+    {
+      "id": "play-finish",
+      "name": "Quiet finish",
+      "phase": "cooldown",
+      "pattern": "play",
+      "ageGroups": [
+        "under5"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 0,
+      "instructions": [
+        "Slow the game down together.",
+        "Let the child rest, drink water if wanted and choose when to finish."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "caregiver-active",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO_PLAY",
+        "CDC_CHILD"
+      ]
+    },
+    {
+      "id": "animal-walk",
+      "name": "Animal step game",
+      "phase": "main",
+      "pattern": "play",
+      "ageGroups": [
+        "5-12"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Choose a playful standing movement inspired by an animal.",
+        "Take a few easy steps and switch movement; keep the space clear."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "mirror-steps",
+      "name": "Mirror movement",
+      "phase": "main",
+      "pattern": "coordination",
+      "ageGroups": [
+        "5-12",
+        "13-17"
+      ],
+      "goals": [
+        "general",
+        "cricket",
+        "stamina",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "With an adult or coach, copy easy steps to the left and right.",
+        "Change direction slowly and keep enough room between players."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "adult-or-coach",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "line-walk",
+      "name": "Imaginary line walk",
+      "phase": "main",
+      "pattern": "balance",
+      "ageGroups": [
+        "5-12",
+        "13-17"
+      ],
+      "goals": [
+        "general",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Imagine a wide line on a flat floor.",
+        "Walk along it slowly, stepping off whenever balance is uncertain."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "dance-play",
+      "name": "Free movement dance",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "5-12",
+        "13-17"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 90,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Choose easy dance steps in a clear space.",
+        "Move at a comfortable pace and pause whenever you want."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "step-clap",
+      "name": "Step and clap",
+      "phase": "main",
+      "pattern": "coordination",
+      "ageGroups": [
+        "5-12"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Take an easy step to one side and clap.",
+        "Return to centre and repeat on the other side."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "reach-game",
+      "name": "Reach and return",
+      "phase": "main",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "5-12"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Reach toward an imaginary object at a comfortable height.",
+        "Return arms to your sides; alternate directions without twisting quickly."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "field-walk",
+      "name": "Fielding footwork game",
+      "phase": "main",
+      "pattern": "cricket",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "cricket",
+        "stamina"
+      ],
+      "equipment": [],
+      "locations": [
+        "outdoors",
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 90,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "In an open space, walk a few steps toward an imaginary ball.",
+        "Stop under control, then walk back and change direction."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "batting-ready",
+      "name": "Batting stance movement",
+      "phase": "main",
+      "pattern": "cricket",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "cricket",
+        "mobility",
+        "general"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Stand in a comfortable cricket-ready position without a bat.",
+        "Shift weight gently between feet, then reset upright; avoid forcing the knees."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "shadow-field",
+      "name": "Shadow fielding pickup",
+      "phase": "main",
+      "pattern": "cricket",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "cricket",
+        "general",
+        "strength"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Take two short steps toward an imaginary ball.",
+        "Hinge gently at hips with soft knees, rise and reset; keep the movement controlled."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "cricket-side",
+      "name": "Cricket lateral footwork",
+      "phase": "main",
+      "pattern": "cricket",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "cricket",
+        "stamina",
+        "general"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Take two controlled side steps in a clear lane.",
+        "Stop before changing direction; keep feet apart and avoid sudden turns."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "cricket-bat",
+      "name": "Shadow batting footwork",
+      "phase": "main",
+      "pattern": "cricket",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "cricket",
+        "mobility",
+        "general"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Without swinging a bat, step forward from a comfortable stance.",
+        "Return to neutral and repeat with a small backward step."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "cricket-run",
+      "name": "Between-wickets walk-through",
+      "phase": "main",
+      "pattern": "cricket",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "cricket",
+        "stamina",
+        "general"
+      ],
+      "equipment": [],
+      "locations": [
+        "outdoors",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 90,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Choose two safe points on flat ground.",
+        "Walk between them and practice controlled stops and turns; no sprint required."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "brisk-walk",
+      "name": "Comfortable brisk walk",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 120,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Walk a little faster only if comfortable.",
+        "Keep a pace at which you can speak in sentences; slow down if needed."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "march-main",
+      "name": "March in place",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 90,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "March gently in a clear area.",
+        "Keep knees at a comfortable height, using support if necessary."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "step-touch",
+      "name": "Step-touch rhythm",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 90,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Step to the side, tap the other foot near it, then reverse.",
+        "Use small steps and maintain a pace that allows conversation."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "easy-direction",
+      "name": "Controlled direction changes",
+      "phase": "main",
+      "pattern": "coordination",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Walk forward for several steps.",
+        "Stop fully before turning and walk back in the opposite direction."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "low-step-jack",
+      "name": "Low-impact step jack",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Step one foot out while lifting arms only as comfortable.",
+        "Return to centre and change sides; keep one foot on the floor."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "heel-toe",
+      "name": "Heel-to-toe weight shift",
+      "phase": "main",
+      "pattern": "balance",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Stand with feet apart near reliable support.",
+        "Shift weight gently toward heels then forefeet without lifting the feet far."
+      ],
+      "setup": "stable support",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "side-balance",
+      "name": "Supported side steps",
+      "phase": "main",
+      "pattern": "balance",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Stand next to a stable wall or rail.",
+        "Take slow side steps with a hand on support as needed; keep the path clear."
+      ],
+      "setup": "stable support",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_BALANCE",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "balance-stance",
+      "name": "Supported staggered stance",
+      "phase": "main",
+      "pattern": "balance",
+      "ageGroups": [
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Stand beside a sturdy support and place one foot a little ahead.",
+        "Hold comfortably with support, then switch; do not close your eyes."
+      ],
+      "setup": "stable support",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_BALANCE",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "balance-transfer",
+      "name": "Supported weight transfer",
+      "phase": "main",
+      "pattern": "balance",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket",
+        "strength"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Stand with feet apart beside stable support.",
+        "Move weight slowly toward one foot, return to centre, then change sides."
+      ],
+      "setup": "stable support",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_BALANCE",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "wall-press",
+      "name": "Wall push-up",
+      "phase": "main",
+      "pattern": "push",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Place palms on a solid wall at a comfortable height.",
+        "Bend elbows gently toward the wall and push back while breathing normally."
+      ],
+      "setup": "stable wall",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_STRENGTH",
+        "AAP_YOUTH",
+        "WHO"
+      ]
+    },
+    {
+      "id": "mini-squat",
+      "name": "Shallow squat",
+      "phase": "main",
+      "pattern": "squat",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Stand with feet comfortably apart.",
+        "Bend hips and knees a small amount, keeping balance; rise without rushing."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "sit-stand",
+      "name": "Chair sit-to-stand",
+      "phase": "main",
+      "pattern": "squat",
+      "ageGroups": [
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Use a stable non-wheeled chair on a non-slip surface.",
+        "Rise at a comfortable pace with support if needed, then sit slowly."
+      ],
+      "setup": "stable chair",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_STRENGTH",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "supported-calf",
+      "name": "Supported heel raise",
+      "phase": "main",
+      "pattern": "lower-strength",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Hold stable support with both hands.",
+        "Lift heels a comfortable distance, then lower slowly."
+      ],
+      "setup": "stable support",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_STRENGTH",
+        "WHO"
+      ]
+    },
+    {
+      "id": "hip-hinge",
+      "name": "Standing hip hinge",
+      "phase": "main",
+      "pattern": "hinge",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Stand with soft knees and hands on hips.",
+        "Move hips slightly backward with a comfortable back position, then stand tall."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "standing-brace",
+      "name": "Standing trunk control",
+      "phase": "main",
+      "pattern": "core",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Stand in a comfortable position.",
+        "Gently engage the trunk while breathing normally, then relax and repeat."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "standing-knee",
+      "name": "Supported knee lift",
+      "phase": "main",
+      "pattern": "lower-strength",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Hold reliable support if needed.",
+        "Lift one knee slightly, lower slowly and alternate sides."
+      ],
+      "setup": "stable support",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "scapular-set",
+      "name": "Shoulder blade movement",
+      "phase": "main",
+      "pattern": "pull",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Sit or stand upright and relax the shoulders.",
+        "Draw shoulder blades gently toward one another, release and breathe normally."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "standing-press",
+      "name": "Unloaded forward press",
+      "phase": "main",
+      "pattern": "push",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Stand with soft elbows and hands near your chest.",
+        "Reach forward comfortably and return without locking elbows."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "hip-side",
+      "name": "Supported standing hip movement",
+      "phase": "main",
+      "pattern": "lower-strength",
+      "ageGroups": [
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Hold a stable support and stand upright.",
+        "Slide or lift one foot slightly to the side, return slowly and alternate."
+      ],
+      "setup": "stable support",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_STRENGTH",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "seated-knee",
+      "name": "Seated knee extension",
+      "phase": "main",
+      "pattern": "lower-strength",
+      "ageGroups": [
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Sit on a stable chair with feet supported.",
+        "Straighten one knee comfortably, lower slowly and switch sides."
+      ],
+      "setup": "stable chair",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_STRENGTH",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "bridge",
+      "name": "Glute bridge",
+      "phase": "main",
+      "pattern": "hinge",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Lie on a mat with knees bent and feet flat.",
+        "Lift hips only as comfortable, lower slowly and avoid arching the back."
+      ],
+      "setup": "",
+      "alternativeId": "hip-hinge",
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "bird-dog",
+      "name": "Supported bird-dog",
+      "phase": "main",
+      "pattern": "core",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "On hands and knees on a mat, keep the trunk steady.",
+        "Reach one arm or slide one leg at a time, then return and alternate."
+      ],
+      "setup": "",
+      "alternativeId": "standing-brace",
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "heel-slide",
+      "name": "Supine heel slide",
+      "phase": "main",
+      "pattern": "core",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "mobility"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Lie on a mat with knees bent.",
+        "Slide one heel away and back slowly without forcing the lower back; alternate."
+      ],
+      "setup": "",
+      "alternativeId": "standing-brace",
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "side-clam",
+      "name": "Side-lying clam movement",
+      "phase": "main",
+      "pattern": "lower-strength",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 45,
+      "instructions": [
+        "Lie on your side on a mat with knees bent.",
+        "Open the upper knee a small amount while keeping hips steady, then lower and switch sides."
+      ],
+      "setup": "",
+      "alternativeId": "hip-hinge",
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "floor-push",
+      "name": "Kneeling push-up",
+      "phase": "main",
+      "pattern": "push",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "intermediate",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "On a mat, place hands below shoulders and knees on the floor.",
+        "Lower only as far as controlled, then push back; stop if wrists or shoulders hurt."
+      ],
+      "setup": "",
+      "alternativeId": "wall-press",
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "db-curl",
+      "name": "Light dumbbell curl",
+      "phase": "main",
+      "pattern": "pull",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Use a light, manageable dumbbell in each hand, standing or sitting securely.",
+        "Bend elbows slowly without swinging, then lower while breathing."
+      ],
+      "setup": "",
+      "alternativeId": "scapular-set",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "db-squat",
+      "name": "Light dumbbell squat",
+      "phase": "main",
+      "pattern": "squat",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "intermediate",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Hold a manageable light dumbbell close to the body.",
+        "Use a comfortable squat range and stand smoothly; do not strain."
+      ],
+      "setup": "",
+      "alternativeId": "mini-squat",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "db-row",
+      "name": "Light supported dumbbell row",
+      "phase": "main",
+      "pattern": "pull",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "intermediate",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Use a stable support and light dumbbell in one hand.",
+        "Draw elbow gently toward the body with a steady trunk, lower and switch sides."
+      ],
+      "setup": "stable support",
+      "alternativeId": "scapular-set",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "db-hinge",
+      "name": "Light dumbbell hip hinge",
+      "phase": "main",
+      "pattern": "hinge",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "intermediate",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Hold manageable light dumbbells close to thighs.",
+        "Push hips back slightly with soft knees and return upright without straining."
+      ],
+      "setup": "",
+      "alternativeId": "hip-hinge",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "db-floor-press",
+      "name": "Light dumbbell floor press",
+      "phase": "main",
+      "pattern": "push",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength"
+      ],
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "intermediate",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Lie on a mat with manageable light dumbbells and elbows near your sides.",
+        "Press smoothly upward and lower until upper arms lightly meet the mat; avoid strain."
+      ],
+      "setup": "",
+      "alternativeId": "wall-press",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "band-pull",
+      "name": "Light band pull-apart",
+      "phase": "main",
+      "pattern": "pull",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket",
+        "mobility"
+      ],
+      "equipment": [
+        "bands"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Inspect a light resistance band for damage and hold it away from the face.",
+        "Move hands gently apart within a comfortable range, then release slowly."
+      ],
+      "setup": "",
+      "alternativeId": "scapular-set",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "band-curl",
+      "name": "Light band curl",
+      "phase": "main",
+      "pattern": "pull",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength"
+      ],
+      "equipment": [
+        "bands"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Use a suitable intact band according to its manufacturer instructions.",
+        "Bend elbows slowly with light resistance; release with control, keeping band away from face."
+      ],
+      "setup": "",
+      "alternativeId": "scapular-set",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "band-side",
+      "name": "Light loop side step",
+      "phase": "main",
+      "pattern": "lower-strength",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "bands"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "intermediate",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Use a suitable intact loop band with instructor guidance.",
+        "Take small controlled side steps without allowing the band to snap back."
+      ],
+      "setup": "",
+      "alternativeId": "step-touch",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "gym-cycle",
+      "name": "Easy stationary cycling",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "cricket"
+      ],
+      "equipment": [
+        "gym"
+      ],
+      "locations": [
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 120,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Have a gym instructor confirm seat and equipment setup.",
+        "Pedal at a light resistance and conversational pace; slow down before stopping."
+      ],
+      "setup": "stationary bike",
+      "alternativeId": "brisk-walk",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "gym-treadmill",
+      "name": "Easy treadmill walk",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "stamina"
+      ],
+      "equipment": [
+        "gym"
+      ],
+      "locations": [
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 120,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Have a gym instructor explain controls and emergency stop.",
+        "Begin at a slow comfortable walking speed; stop the belt before stepping off."
+      ],
+      "setup": "treadmill",
+      "alternativeId": "brisk-walk",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "gym-legpress",
+      "name": "Light machine leg press",
+      "phase": "main",
+      "pattern": "squat",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength"
+      ],
+      "equipment": [
+        "gym"
+      ],
+      "locations": [
+        "gym"
+      ],
+      "minimumExperience": "intermediate",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Have an instructor adjust the leg press and select a light load.",
+        "Move within a comfortable range, avoiding locked knees and breath holding."
+      ],
+      "setup": "leg press machine",
+      "alternativeId": "mini-squat",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "gym-row",
+      "name": "Light seated machine row",
+      "phase": "main",
+      "pattern": "pull",
+      "ageGroups": [
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "strength",
+        "cricket"
+      ],
+      "equipment": [
+        "gym"
+      ],
+      "locations": [
+        "gym"
+      ],
+      "minimumExperience": "intermediate",
+      "trialActiveSeconds": 40,
+      "trialRestSeconds": 60,
+      "instructions": [
+        "Have a gym instructor adjust the row machine and select a light resistance.",
+        "Pull handles toward the body smoothly; return slowly without leaning back."
+      ],
+      "setup": "row machine",
+      "alternativeId": "scapular-set",
+      "supervision": "equipment-instruction",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "shoulder-circle",
+      "name": "Comfortable shoulder circles",
+      "phase": "main",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "Let arms hang loosely.",
+        "Make small shoulder circles in each direction without forcing the joint."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "ankle-main",
+      "name": "Ankle range of motion",
+      "phase": "main",
+      "pattern": "lower-mobility",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "Sit comfortably or use stable support.",
+        "Move one ankle gently up and down, then switch sides."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "wrist-main",
+      "name": "Wrist and hand movement",
+      "phase": "main",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "Relax arms at your sides or on your lap.",
+        "Open and close hands and make small wrist movements without forcing them."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "elbow-main",
+      "name": "Elbow bend and reach",
+      "phase": "main",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 15,
+      "instructions": [
+        "Keep shoulders relaxed.",
+        "Bend and straighten elbows within a comfortable range while breathing normally."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "hip-shift",
+      "name": "Gentle hip weight shift",
+      "phase": "main",
+      "pattern": "lower-mobility",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Stand with feet apart near support if needed.",
+        "Shift hips a small distance from side to side without forcing the movement."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "thoracic-turn",
+      "name": "Small standing trunk turns",
+      "phase": "main",
+      "pattern": "core",
+      "ageGroups": [
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Stand comfortably with arms relaxed.",
+        "Turn your upper body slightly each way while keeping feet planted; never force the range."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "side-reach",
+      "name": "Gentle side reach",
+      "phase": "main",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Sit or stand securely.",
+        "Reach one arm slightly sideways and return, then switch without leaning far."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "seated-march",
+      "name": "Seated gentle march",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 60,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Sit on a stable non-wheeled chair.",
+        "Lift one foot a little and lower it; alternate at a comfortable pace."
+      ],
+      "setup": "stable chair",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "NHS_STRENGTH",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "seated-reach",
+      "name": "Seated forward reach",
+      "phase": "main",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "mobility"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Sit securely in a stable chair.",
+        "Reach forward a short distance with relaxed shoulders, then return upright."
+      ],
+      "setup": "stable chair",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "mat-rock",
+      "name": "Gentle quadruped rock",
+      "phase": "main",
+      "pattern": "lower-mobility",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Kneel on a mat with hands under shoulders.",
+        "Shift hips back slightly and return; stay within a comfortable range."
+      ],
+      "setup": "",
+      "alternativeId": "hip-shift",
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "mat-rotation",
+      "name": "Side-lying gentle rotation",
+      "phase": "main",
+      "pattern": "upper-mobility",
+      "ageGroups": [
+        "13-17",
+        "18-64"
+      ],
+      "goals": [
+        "general",
+        "mobility",
+        "cricket"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "locations": [
+        "home",
+        "gym"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 45,
+      "trialRestSeconds": 20,
+      "instructions": [
+        "Lie on your side on a mat with knees bent.",
+        "Open the upper arm gently toward the other side, keeping the range comfortable; switch sides."
+      ],
+      "setup": "",
+      "alternativeId": "side-reach",
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    },
+    {
+      "id": "walk-and-recover",
+      "name": "Walk and recover",
+      "phase": "main",
+      "pattern": "cardio",
+      "ageGroups": [
+        "5-12",
+        "13-17",
+        "18-64",
+        "65+"
+      ],
+      "goals": [
+        "general",
+        "stamina",
+        "cricket"
+      ],
+      "equipment": [],
+      "locations": [
+        "home",
+        "gym",
+        "outdoors"
+      ],
+      "minimumExperience": "beginner",
+      "trialActiveSeconds": 120,
+      "trialRestSeconds": 30,
+      "instructions": [
+        "Walk comfortably for a short interval.",
+        "Slow down whenever you need to; resume only when breathing is comfortable."
+      ],
+      "setup": "",
+      "alternativeId": null,
+      "supervision": "age-based",
+      "reviewStatus": "draft",
+      "review": null,
+      "demonstrationUrl": null,
+      "sourceIds": [
+        "WHO",
+        "CDC_CHILD",
+        "CDC_OLDER"
+      ]
+    }
+  ]
+}

@@ -12,11 +12,11 @@ async function change(request: NextRequest, { params }: Params, skip: boolean) {
   const { user } = await verifiedUser();
   if (!user) return jsonError('Sign in again.', 401);
   let admin;
-  try { admin = adminDb(); } catch { return jsonError('Your plan is temporarily unavailable.', 503); }
+  try { admin = adminDb(); } catch { return jsonError("Your plan is not working right now.", 503); }
   const { data: task, error } = await admin.from('v1_focus_tasks').select('id,status')
     .eq('id', id).eq('user_id', user.id).is('deleted_at', null).maybeSingle();
   if (error) return jsonError('Could not check the task. Try again.', 503);
-  if (!task) return jsonError('Task unavailable.', 404);
+  if (!task) return jsonError("Task not available right now.", 404);
   if (skip && task.status !== 'open') return jsonError('Only open tasks can be skipped.', 409);
   const result = skip
     ? await admin.from('v1_home_task_skips').upsert({ task_id: id, user_id: user.id, skipped_at: new Date().toISOString() }, { onConflict: 'task_id' })

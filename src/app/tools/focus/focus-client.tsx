@@ -79,7 +79,7 @@ export default function FocusClient({ initialDay }: { initialDay: string }) {
   const seconds = session ? remaining(session, now) : 0;
   const openTasks = tasks.filter(task => task.status === 'open');
   return <div className="focus-page">
-    <header className="focus-header"><div className="focus-header-inner"><Link className="focus-brand" href="/">atkind <strong>play</strong></Link><nav aria-label="Focus navigation"><Link href="/">Home</Link><span aria-current="page">Focus</span><Link href="/account/membership">Account</Link></nav></div></header>
+    <header className="focus-header"><div className="focus-header-inner"><Link className="focus-brand" href="/play">atkind <strong>play</strong></Link><nav aria-label="Focus navigation"><Link href="/play">Home</Link><span aria-current="page">Focus</span><Link href="/account/membership">Account</Link></nav></div></header>
     <main className="focus-main">
       <div className="focus-intro"><div><Link className="focus-back" href="/tools">← All tools</Link><h1>Focus</h1><p>Give one thing your full attention. Your plan and timer stay saved to your account.</p></div><div className="focus-date"><span>{tier === 'free' ? 'Free' : tier === 'plus' ? 'Plus' : 'Pro'} Pass</span><strong>{longFormatter.format(new Date(`${day}T12:00:00+05:30`))}</strong><small>{tier === 'free' ? 'Up to 3 tasks today' : 'Full planner and daily habits'}</small></div></div>
       {loading && <p className="focus-note" role="status">Loading your plan…</p>}

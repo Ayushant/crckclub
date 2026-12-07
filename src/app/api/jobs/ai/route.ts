@@ -5,12 +5,12 @@ import { askCricBuddy,cricbuddyReady } from '@/lib/cricbuddy-adapter';
 
 export async function POST(request:NextRequest){
   if(!process.env.JOB_SECRET||request.headers.get('authorization')!==`Bearer ${process.env.JOB_SECRET}`)return jsonError('Unauthorized.',401);
-  if(!cricbuddyReady())return jsonError('Adult CricBuddy contract unavailable.',503);
+  if(!cricbuddyReady())return jsonError("Adult CricBuddy contract not available right now.",503);
   const admin=adminDb();const {data:job,error}=await admin.rpc('claim_ai_job');
-  if(error)return jsonError('Queue unavailable.',503);
+  if(error)return jsonError("Queue not available right now.",503);
   if(!job)return NextResponse.json({processed:0});
   const {data:ai}=await admin.from('ai_requests').select('id,question,max_cost_paise,status').eq('id',job.requestId).maybeSingle();
-  if(!ai)return jsonError('Request unavailable.',409);
+  if(!ai)return jsonError("Request not available right now.",409);
   try{
     const answer=await askCricBuddy(ai.id,ai.question,ai.max_cost_paise);
     if(answer.cost_paise>ai.max_cost_paise)throw new Error('Provider exceeded cost ceiling');

@@ -5,10 +5,10 @@ import { jsonError } from '@/lib/http';
 
 export async function POST(request:NextRequest){
   if(!process.env.JOB_SECRET||request.headers.get('authorization')!==`Bearer ${process.env.JOB_SECRET}`)return jsonError('Unauthorized.',401);
-  if(process.env.ATKIND_V1_AI_ENABLED!=='true'||!cricbuddyReady())return jsonError('Adult CricBuddy contract unavailable.',503);
-  let admin;try{admin=adminDb();}catch{return jsonError('Queue unavailable.',503);}
+  if(process.env.ATKIND_V1_AI_ENABLED!=='true'||!cricbuddyReady())return jsonError("Adult CricBuddy contract not available right now.",503);
+  let admin;try{admin=adminDb();}catch{return jsonError("Queue not available right now.",503);}
   const {data:job,error}=await admin.rpc('v1_ai_claim');
-  if(error)return jsonError('Queue unavailable.',503);
+  if(error)return jsonError("Queue not available right now.",503);
   if(!job)return NextResponse.json({processed:0},{headers:{'cache-control':'no-store'}});
   try{
     const answer=await askCricBuddy(job.id,job.question,job.max_cost_paise);

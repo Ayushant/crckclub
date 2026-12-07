@@ -7,6 +7,7 @@ export async function serverDb() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return null;
   return createServerClient(url, key, {
+    cookieOptions: process.env.NEXT_PUBLIC_SUPABASE_COOKIE_NAME ? { name: process.env.NEXT_PUBLIC_SUPABASE_COOKIE_NAME, httpOnly: true, sameSite: 'lax' } : undefined,
     cookies: {
       getAll() { return jar.getAll(); },
       setAll(items) {

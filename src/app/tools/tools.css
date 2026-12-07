@@ -1,1 +1,298 @@
-.tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.tools-card{min-height:225px;background:#fff;border:1px solid #d7ded6;border-radius:12px;padding:24px;display:flex;flex-direction:column}.tools-card:hover{border-color:#286a4b}.tools-card span{font-size:.75rem;color:#506b56;font-weight:800}.tools-card h2{font-size:2rem;margin:18px 0 10px}.tools-card p{font-size:.9rem;color:#51635a}.tools-card strong{margin-top:auto;color:#235a40;font-size:.87rem}@media(max-width:820px){.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tools-grid{grid-template-columns:1fr}.tools-card{min-height:180px}}
+/* Atkind Play: approved Tools redesign. All rules are scoped to this page. */
+.atk-tools-page {
+  --atk-ink: #092d25;
+  --atk-green: #08754e;
+  --atk-cream: #fbf6f1;
+  --atk-muted: #53665f;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: clamp(180px, 17.8vw, 294px) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--atk-cream);
+  color: var(--atk-ink);
+  font-family: Manrope, Arial, sans-serif;
+  overflow: clip;
+}
+.atk-tools-page *, .atk-tools-page *::before, .atk-tools-page *::after { box-sizing: border-box; }
+.atk-tools-page a { color: inherit; text-decoration: none; }
+.atk-tools-page a:focus-visible { outline: 3px solid #126749; outline-offset: 4px; }
+.atk-tools-page::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: -230px; right: -100px; width: min(42vw, 690px); height: 430px;
+  border-radius: 0 0 0 100%; transform: rotate(13deg);
+  background: linear-gradient(145deg, #e3f2d0, #cfeee0);
+}
+.atk-tools-page::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: -168px; bottom: -175px; width: 520px; height: 265px;
+  border-radius: 48% 74% 0 0; transform: rotate(28deg);
+  background: linear-gradient(145deg, #c9eec9, #3aa46b 80%);
+  box-shadow: 35px -8px 0 0 #dcefe0;
+}
+.atk-tools-rail {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: clamp(40px, 4vw, 72px); min-width: 0;
+  padding: clamp(36px, 4.2vw, 68px) clamp(14px, 1.3vw, 24px);
+  background: rgba(248, 241, 235, .31);
+}
+.atk-tools-brand {
+  display: inline-flex; align-items: center; gap: 9px;
+  width: max-content; max-width: 100%; min-height: 44px;
+  margin-left: clamp(8px, 1vw, 18px);
+  font-size: clamp(19px, 1.65vw, 28px); font-weight: 500; line-height: 1.2;
+  letter-spacing: -.05em; white-space: nowrap;
+}
+.atk-tools-brand strong { font-weight: 800; }
+.atk-tools-mark { flex: 0 0 auto; width: 42px; height: 42px; background: url('/images/tools-v2/brand.webp') center / contain no-repeat; }
+.atk-tools-icon { display: block; flex: 0 0 auto; }
+.atk-tools-nav { display: grid; gap: 8px; }
+.atk-tools-nav a {
+  display: flex; align-items: center; gap: clamp(12px, 1.65vw, 28px);
+  min-height: 56px; padding: 12px clamp(16px, 1.8vw, 30px);
+  border-radius: 21px; font-size: clamp(15px, 1.25vw, 21px); font-weight: 600;
+  white-space: nowrap; transition: background-color .16s ease;
+}
+.atk-tools-nav a:hover { background: #edf1e7; }
+.atk-tools-nav a[aria-current='page'] { background: linear-gradient(105deg, #cfeacc, #dff0d8); color: #104f36; font-weight: 750; }
+.atk-tools-nav .atk-tools-icon { width: 25px; height: 25px; }
+.atk-tools-main {
+  position: relative; min-width: 0; width: 100%; max-width: 1600px;
+  padding: clamp(26px, 3vw, 50px) clamp(24px, 2.6vw, 46px) 28px;
+}
+.atk-tools-topbar { min-height: 43px; display: flex; align-items: center; justify-content: flex-end; margin: -10px 0 8px; }
+.atk-tools-mobile-brand { display: none; }
+.atk-tools-account { display: flex; align-items: center; gap: 14px; }
+.atk-tools-bell, .atk-tools-account-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; border-radius: 18px;
+}
+.atk-tools-bell { background: #ffffffdf; }
+.atk-tools-bell:hover { background: #fff; }
+.atk-tools-avatar, .atk-tools-signin { display: flex; align-items: center; justify-content: center; min-height: 44px; background: #08754e; color: #fff; font-weight: 800; }
+.atk-tools-avatar { width: 44px; border-radius: 50%; font-size: 19px; }
+.atk-tools-signin { border-radius: 24px; padding: 0 17px; font-size: 13px; white-space: nowrap; }
+.atk-tools-account-link:hover .atk-tools-avatar, .atk-tools-account-link:hover .atk-tools-signin { background: #075c3e; }
+.atk-tools-intro {
+  display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr); align-items: center;
+  gap: 14px; margin: 0 0 clamp(26px, 3.1vw, 52px); padding: 0 12px;
+}
+.atk-tools-intro-copy { min-width: 0; }
+.atk-tools-kicker {
+  display: inline-flex; align-items: center; gap: 7px; width: max-content; max-width: 100%;
+  background: #e1f0dc; padding: 8px 15px; border-radius: 100px;
+  font-size: clamp(13px, 1.15vw, 18px); line-height: 1.25; font-weight: 650; margin-bottom: 20px;
+}
+.atk-tools-kicker .atk-tools-icon { color: #e8a900; width: 20px; height: 20px; }
+.atk-tools-intro h1 {
+  font-family: inherit; font-size: clamp(30px, 3.4vw, 58px); line-height: 1.075;
+  font-weight: 800; letter-spacing: -.055em; margin: 0 0 15px; color: #092b26;
+}
+.atk-tools-intro h1 span { color: var(--atk-green); }
+.atk-tools-intro p { margin: 0; color: var(--atk-muted); font-size: clamp(14px, 1.15vw, 19px); font-weight: 500; line-height: 1.5; max-width: 65ch; }
+.atk-tools-hero-art { min-width: 0; width: 100%; aspect-ratio: 521/216; background: url('/images/tools-v2/hero.webp') center / contain no-repeat; }
+.atk-tools-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(14px, 1.2vw, 21px); }
+.atk-tools-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; isolation: isolate;
+  min-width: 0; min-height: clamp(176px, 13.3vw, 230px); padding: clamp(20px, 2vw, 34px);
+  border-radius: clamp(23px, 2.3vw, 38px); overflow: hidden;
+  background: linear-gradient(135deg, var(--atk-card-start), var(--atk-card-end));
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+.atk-tools-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #173f3510; }
+.atk-tools-card--cricket { --atk-card-start: #edf5e8; --atk-card-end: #dbeecf; }
+.atk-tools-card--fitness { --atk-card-start: #edf5fc; --atk-card-end: #dceefa; }
+.atk-tools-card--nutrition { --atk-card-start: #fff4e9; --atk-card-end: #fcebdc; }
+.atk-tools-card--focus { --atk-card-start: #f3eefa; --atk-card-end: #ede0fa; }
+.atk-tools-card--learn { --atk-card-start: #edf5f4; --atk-card-end: #dff0ee; }
+.atk-tools-card--entertainment { --atk-card-start: #fdf6e8; --atk-card-end: #fdf0d2; }
+.atk-tools-mobile-copy { display: none; }
+.atk-tools-card-copy { position: relative; z-index: 1; width: 100%; }
+.atk-tools-card h2 { font-family: inherit; font-weight: 800; font-size: clamp(22px, 1.94vw, 34px); line-height: 1.12; letter-spacing: -.045em; margin: 0 0 10px; color: #092b26; }
+.atk-tools-card p { color: #29423c; font-size: clamp(13px, 1.1vw, 18px); font-weight: 500; line-height: 1.4; max-width: 56%; margin: 0 0 14px; }
+.atk-tools-open {
+  position: relative; z-index: 1; display: grid; place-items: center; color: #075838;
+  width: 58px; min-height: 44px; border: 1.5px solid #329b58; border-radius: 16px;
+  background: #fcfffaaf;
+}
+.atk-tools-open .atk-tools-icon { width: 23px; height: 23px; stroke-width: 2.6; }
+.atk-tools-card:hover .atk-tools-open { background: #fff; }
+.atk-tools-art { position: absolute; right: 7px; bottom: 9px; width: 43%; height: 79%; background-position: right bottom; background-size: contain; background-repeat: no-repeat; z-index: -1; pointer-events: none; }
+.atk-tools-art--cricket { background-image: url('/images/tools-v2/cricket.webp'); height: 87%; }
+.atk-tools-art--fitness { background-image: url('/images/tools-v2/fitness.webp'); }
+.atk-tools-art--nutrition { background-image: url('/images/tools-v2/nutrition.webp'); height: 83%; }
+.atk-tools-art--focus { background-image: url('/images/tools-v2/focus.webp'); }
+.atk-tools-art--learn { background-image: url('/images/tools-v2/learn.webp'); }
+.atk-tools-art--entertainment { background-image: url('/images/tools-v2/entertainment.webp'); height: 72%; }
+.atk-tools-preview-note { font-size: 12px; line-height: 1.5; color: #63756b; margin: 20px 4px 0; max-width: none; }
+@media (min-width: 1151px) and (max-height: 760px) {
+  .atk-tools-main { padding-top: 20px; padding-bottom: 9px; }
+  .atk-tools-rail { padding-top: 36px; gap: 38px; }
+  .atk-tools-nav a { min-height: 48px; }
+  .atk-tools-topbar { margin-top: -6px; margin-bottom: 3px; }
+  .atk-tools-intro { margin-bottom: 17px; }
+  .atk-tools-kicker { margin-bottom: 10px; padding: 6px 12px; font-size: 13px; }
+  .atk-tools-intro h1 { font-size: clamp(32px, 3.1vw, 48px); margin-bottom: 9px; }
+  .atk-tools-hero-art { max-height: 150px; }
+  .atk-tools-card { min-height: 154px; padding: 18px 22px; border-radius: 25px; }
+  .atk-tools-card h2 { font-size: clamp(22px, 1.85vw, 28px); margin-bottom: 6px; }
+  .atk-tools-card p { font-size: 14px; margin-bottom: 9px; }
+  .atk-tools-open { min-height: 44px; width: 54px; }
+  .atk-tools-preview-note { margin-top: 9px; }
+}
+@media (min-width: 851px) and (max-width: 1150px) {
+  .atk-tools-main { padding-inline: 26px; }
+  .atk-tools-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .atk-tools-card { min-height: 180px; }
+  .atk-tools-intro { grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); padding-inline: 0; }
+  .atk-tools-intro h1 { font-size: clamp(31px, 3.65vw, 42px); }
+  .atk-tools-brand { font-size: 19px; margin-left: 0; gap: 5px; }
+  .atk-tools-mark { width: 34px; height: 34px; }
+}
+/* Mobile app layout: the navigation is a separate row, never an overlay.
+   The content is the only scrolling region. Dynamic viewport and safe areas
+   keep all controls usable with mobile browser chrome and home indicators. */
+@media (max-width: 850px) {
+  .atk-tools-page {
+    display: grid; grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) auto;
+    height: 100vh; height: 100dvh; min-height: 0;
+    overflow: hidden;
+  }
+  .atk-tools-page::before { width: 330px; height: 265px; top: -164px; right: -82px; }
+  .atk-tools-page::after { display: none; }
+  .atk-tools-rail {
+    grid-row: 2; grid-column: 1; min-width: 0; padding: 0;
+    display: block; background: #fffdfb; border-top: 1px solid #dbe6d8;
+    z-index: 2;
+  }
+  .atk-tools-rail > .atk-tools-brand { display: none; }
+  .atk-tools-nav {
+    position: static; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px;
+    padding: 5px max(5px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+    background: #fffdfb; border: 0;
+  }
+  .atk-tools-nav a {
+    flex-direction: column; justify-content: center; gap: 3px;
+    min-height: 52px; padding: 5px 2px; border-radius: 13px; font-size: 11px;
+  }
+  .atk-tools-nav .atk-tools-icon { width: 21px; height: 21px; }
+  .atk-tools-main {
+    grid-column: 1; grid-row: 1; min-height: 0; max-width: none;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain;
+    scroll-padding-block: 12px;
+    padding: max(14px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left));
+  }
+  .atk-tools-topbar { justify-content: space-between; gap: 8px; margin: 0 0 17px; }
+  .atk-tools-mobile-brand { display: inline-flex; margin-left: 0; font-size: 22px; }
+  .atk-tools-mark { width: 34px; height: 34px; }
+  .atk-tools-account { gap: 7px; }
+  .atk-tools-intro { padding: 0; margin-bottom: 18px; }
+  .atk-tools-kicker { font-size: 12px; margin-bottom: 10px; padding: 5px 10px; }
+  .atk-tools-intro h1 { font-size: clamp(27px,5vw,39px); margin-bottom: 8px; }
+  .atk-tools-intro p { font-size: 14px; }
+  .atk-tools-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .atk-tools-card { min-height: 172px; border-radius: 22px; padding: 18px; }
+  .atk-tools-card h2 { font-size: 23px; }
+  .atk-tools-card p { font-size: 14px; max-width: 60%; }
+  .atk-tools-preview-note { font-size: 11px; margin: 12px 2px 0; }
+}
+/* Phone layout follows the approved portrait mockup. The entire card is a
+   single link: the small outlined arrow is a visual cue, not a tiny target. */
+@media (max-width: 540px) {
+  .atk-tools-page { --atk-cream: #fbf6f1; }
+  .atk-tools-page::before {
+    width: 360px; height: 300px; top: -168px; right: -124px;
+    transform: rotate(15deg); background: linear-gradient(145deg,#e2f2d7,#d0ecdf);
+  }
+  .atk-tools-main {
+    padding: max(11px,env(safe-area-inset-top)) max(clamp(20px,6.65vw,34px),env(safe-area-inset-right)) 15px max(clamp(20px,6.65vw,34px),env(safe-area-inset-left));
+    scrollbar-width: thin;
+  }
+  .atk-tools-topbar { margin: 0 0 15px; padding: 0 6px; gap: 6px; min-height: 44px; }
+  .atk-tools-mobile-brand { font-size: clamp(17px,4.9vw,24px); gap: 6px; letter-spacing: -.045em; }
+  .atk-tools-mark { width: 29px; height: 30px; }
+  .atk-tools-account { gap: 3px; flex-shrink: 0; }
+  .atk-tools-bell { background: transparent; position: relative; isolation: isolate; }
+  .atk-tools-bell::before { content: ''; position: absolute; z-index: -1; inset: 4px; background: #fffdfb; border-radius: 50%; }
+  .atk-tools-bell .atk-tools-icon { width: 20px; height: 20px; }
+  .atk-tools-signin, .atk-tools-avatar { min-height: 35px; }
+  .atk-tools-signin { padding: 0 13px; font-size: 12px; }
+  .atk-tools-avatar { width: 35px; font-size: 15px; }
+  .atk-tools-intro { display: block; padding: 0 12px; margin: 0 0 17px; }
+  .atk-tools-kicker { font-size: 11.5px; margin-bottom: 11px; padding: 5px 11px; gap: 5px; background: #e5f1df; font-weight: 750; }
+  .atk-tools-kicker .atk-tools-icon { width: 16px; height: 16px; }
+  .atk-tools-intro h1 { font-size: clamp(24px,6.85vw,35px); line-height: 1.14; letter-spacing: -.045em; margin: 0 0 10px; font-weight: 800; }
+  .atk-tools-intro p { font-size: clamp(12px,3.15vw,15px); line-height: 1.47; font-weight: 500; }
+  .atk-tools-intro-line { display: block; }
+  .atk-tools-hero-art {
+    width: min(100%, 278px); aspect-ratio: 297/117; height: auto; margin: 4px auto 0;
+    background-image: url('/images/tools-mobile-v3/hero.webp'); background-position: center; background-size: contain;
+  }
+  .atk-tools-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(11px,3.2vw,16px); }
+  .atk-tools-card {
+    display: grid; grid-template-columns: minmax(0,1.22fr) minmax(0,1fr); grid-template-rows: auto 1fr auto;
+    column-gap: 4px; row-gap: 5px; align-items: start; justify-content: normal;
+    padding: clamp(12px,3.4vw,17px); min-height: clamp(118px,30.2vw,155px); border-radius: clamp(16px,4.1vw,23px);
+    overflow: hidden;
+  }
+  .atk-tools-card--cricket { --atk-card-start: #eef6eb; --atk-card-end: #e0efdc; }
+  .atk-tools-card--fitness { --atk-card-start: #edf6fe; --atk-card-end: #dceefa; }
+  .atk-tools-card--nutrition { --atk-card-start: #fff5e9; --atk-card-end: #fcebdc; }
+  .atk-tools-card--focus { --atk-card-start: #f5effc; --atk-card-end: #eee1fa; }
+  .atk-tools-card--learn { --atk-card-start: #edf7f7; --atk-card-end: #def0ef; }
+  .atk-tools-card--entertainment { --atk-card-start: #fff8e9; --atk-card-end: #fdf1d5; }
+  .atk-tools-card-copy { display: contents; }
+  .atk-tools-card h2 { grid-column: 1 / -1; grid-row: 1; font-size: clamp(15px,4.32vw,21px); line-height: 1.18; letter-spacing: -.035em; margin: 0; overflow-wrap: anywhere; }
+  .atk-tools-card p { grid-column: 1 / -1; grid-row: 2; width: max-content; max-width: 100%; font-size: clamp(.72rem,3.05vw,.94rem); font-weight: 500; line-height: 1.32; margin: 0; z-index: 1; overflow-wrap: anywhere; white-space: pre-line; }
+  .atk-tools-desktop-copy { display: none; }
+  .atk-tools-mobile-copy { display: inline; }
+  .atk-tools-open { grid-column: 1; grid-row: 3; align-self: end; width: 32px; height: 21px; min-height: 21px; border-radius: 100px; border-width: 1px; background: #fcfffaad; }
+  .atk-tools-open .atk-tools-icon { width: 16px; height: 16px; stroke-width: 2.4; }
+  .atk-tools-art, .atk-tools-art--entertainment, .atk-tools-art--cricket, .atk-tools-art--nutrition {
+    position: absolute; right: 7px; bottom: 6px;
+    width: clamp(60px,18.4vw,92px); height: clamp(60px,18.4vw,92px); background-position: right bottom; background-size: contain;
+  }
+  .atk-tools-art--focus { width: clamp(49px,14.8vw,78px); height: clamp(45px,13.4vw,72px); bottom: 5px; }
+  .atk-tools-art--entertainment { width: clamp(56px,16.5vw,85px); height: clamp(54px,15.8vw,82px); }
+  .atk-tools-art--fitness { height: clamp(49px,15vw,80px); }
+  .atk-tools-art--cricket { background-image: url('/images/tools-mobile-v3/cricket.webp'); }
+  .atk-tools-art--fitness { background-image: url('/images/tools-mobile-v3/fitness.webp'); }
+  .atk-tools-art--nutrition { background-image: url('/images/tools-mobile-v3/nutrition.webp'); }
+  .atk-tools-art--focus { background-image: url('/images/tools-mobile-v3/focus.webp'); }
+  .atk-tools-art--learn { background-image: url('/images/tools-mobile-v3/learn.webp'); }
+  .atk-tools-art--entertainment { background-image: url('/images/tools-mobile-v3/entertainment.webp'); }
+  .atk-tools-preview-note { font-size: 10.5px; line-height: 1.5; margin: 14px 7px 0; color: #53665f; }
+  .atk-tools-nav {
+    gap: 5px; padding: 6px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  }
+  .atk-tools-nav a { min-height: 52px; font-size: 10.5px; padding: 5px 1px; border-radius: 12px; gap: 4px; }
+  .atk-tools-nav .atk-tools-icon { width: 21px; height: 21px; }
+}
+@media (max-width: 360px) {
+  .atk-tools-main { padding-inline: max(16px,env(safe-area-inset-left)); }
+  .atk-tools-intro { padding-inline: 4px; }
+  .atk-tools-topbar { padding-inline: 0; }
+  .atk-tools-card { padding: 11px; min-height: 122px; }
+  .atk-tools-card p { grid-column: 1; }
+  .atk-tools-art, .atk-tools-art--cricket, .atk-tools-art--nutrition, .atk-tools-art--entertainment, .atk-tools-art--fitness, .atk-tools-art--focus { position: relative; grid-column: 2; grid-row: 2 / 4; align-self: end; right: auto; bottom: auto; max-width: 100%; }
+  .atk-tools-art, .atk-tools-art--cricket, .atk-tools-art--nutrition, .atk-tools-art--entertainment, .atk-tools-art--fitness, .atk-tools-art--focus { width: 100%; height: 58px; }
+  .atk-tools-nav { padding-inline: 5px; gap: 2px; }
+  .atk-tools-nav a { font-size: 10px; }
+}
+/* Avoid squeezing two cards into a narrow or zoomed-in viewport. */
+@media (max-width: 340px) {
+  .atk-tools-topbar { flex-wrap: wrap; }
+  .atk-tools-grid { grid-template-columns: minmax(0,1fr); }
+  .atk-tools-card { grid-template-columns: minmax(0,1fr) minmax(0,.6fr); min-height: 118px; padding: 13px; }
+  .atk-tools-card h2 { font-size: 18px; }
+  .atk-tools-card p { font-size: 13px; grid-column: 1; }
+  .atk-tools-art, .atk-tools-art--entertainment, .atk-tools-art--cricket, .atk-tools-art--nutrition, .atk-tools-art--fitness, .atk-tools-art--focus { height: 78px; }
+  .atk-tools-intro h1 { font-size: clamp(22px,7.5vw,26px); }
+  .atk-tools-nav a { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atk-tools-page *, .atk-tools-page *::before, .atk-tools-page *::after { transition: none !important; }
+  .atk-tools-card:hover { transform: none; }
+}

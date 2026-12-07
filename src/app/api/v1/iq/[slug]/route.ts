@@ -15,7 +15,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
   const context = await adultContext(); if (isError(context)) return context;
   const { data, error } = await latest(slug, context);
   if (error) return jsonError('Could not load the lesson. Try again.', 503);
-  if (!data) return jsonError('Lesson unavailable.', 404);
+  if (!data) return jsonError("Lesson not available right now.", 404);
   if (!data.is_starter) return jsonError('This lesson requires an active Plus or Pro pass. V1 passes are not available yet.', 403);
   const { data: versions, error: versionsError } = await context.admin.from('v1_iq_lessons').select('id').eq('slug', slug);
   if (versionsError) return jsonError('Could not load lesson history. Try again.', 503);
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   const context = await adultContext(); if (isError(context)) return context;
   const { data, error } = await latest(slug, context);
   if (error) return jsonError('Could not load the lesson. Try again.', 503);
-  if (!data) return jsonError('Lesson unavailable.', 404);
+  if (!data) return jsonError("Lesson not available right now.", 404);
   if (!data.is_starter) return jsonError('This lesson requires an active Plus or Pro pass. V1 passes are not available yet.', 403);
   const { data: attempt, error: submitError } = await context.admin.rpc('v1_iq_submit', { p_user: context.userId, p_lesson: data.id, p_answers: parsed.data.answers });
   if (submitError) return learningFailure(submitError.message);

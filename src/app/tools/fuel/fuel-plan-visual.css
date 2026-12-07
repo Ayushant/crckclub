@@ -1,0 +1,204 @@
+/* Scoped to the My Plan view. Other Fuel screens and the app shell are unchanged. */
+.fuel-extra-snack{margin-top:10px}.fuel-extra-snack>summary{min-height:44px;padding-block:10px;font-weight:700}
+.fuel-page:has(.fuel-plan-hero){background:#faf7f2;color:#082e20;font-family:inherit;min-height:100%;}
+.fuel-page:has(.fuel-plan-hero) .guidance-wrap{max-width:1320px;margin:auto;padding:clamp(14px,2vw,28px);}
+.fuel-plan-hero,.fuel-plan-screen,.fuel-page:has(.fuel-plan-hero) .fuel-tabs{font-family:inherit;box-sizing:border-box;}
+.fuel-plan-hero *,.fuel-plan-screen *{box-sizing:border-box;min-width:0;}
+.fuel-plan-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;min-height:160px;gap:10px;margin:0 0 15px;position:relative;isolation:isolate;overflow:hidden;}
+.fuel-plan-hero-copy{position:relative;z-index:1;padding:6px 0;}
+.fuel-plan-kicker{display:inline-flex;align-items:center;gap:8px;background:#e7f4d4;color:#155425;font-weight:750;font-size:15px;border-radius:30px;padding:7px 15px;margin-bottom:10px;}
+.fuel-plan-hero h1{font-family:inherit!important;font-weight:800;font-size:clamp(36px,4.6vw,64px)!important;letter-spacing:-.055em;line-height:1.06;margin:0 0 5px;color:#082e20;}
+.fuel-plan-hero p{color:#41544c;font-size:clamp(14px,1.65vw,20px);line-height:1.4;margin:0;}
+.fuel-plan-hero p.fuel-plan-draft{font-size:12px;color:#665e49;margin-top:8px;line-height:1.4;}
+.fuel-plan-hero-art{width:100%;max-height:190px;object-fit:contain;object-position:center;justify-self:end;display:block;}
+.fuel-page:has(.fuel-plan-hero) .fuel-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:0;margin:0 0 22px;}
+.fuel-page:has(.fuel-plan-hero) .fuel-tabs button{border:1px solid #dce3d8;border-radius:12px;min-height:48px;background:#fafaf6;color:#145333;font-size:15px;font-weight:750;padding:8px 6px;white-space:nowrap;box-shadow:0 3px 9px #0a352208;}
+.fuel-page:has(.fuel-plan-hero) .fuel-tabs button[aria-current="page"]{background:linear-gradient(135deg,#0c7640,#135b33);color:#fff;border-color:transparent;}
+.fuel-plan-screen{display:flex;flex-direction:column;gap:20px;color:#092e21;}
+.fuel-plan-toolbar{display:flex;align-items:center;gap:15px;flex-wrap:wrap;position:relative;}
+.fuel-plan-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1 1 390px;gap:3px;padding:5px;background:#fffefa;border:1px solid #e8e6dd;border-radius:16px;box-shadow:0 3px 12px #213b2010;}
+.fuel-plan-screen button,.fuel-plan-screen summary{font:inherit;font-size:14px;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.fuel-plan-screen button:focus-visible,.fuel-plan-screen summary:focus-visible,.fuel-plan-screen select:focus-visible,.fuel-plan-screen input:focus-visible{outline:3px solid #64a75a;outline-offset:2px;}
+.fuel-plan-week button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;color:#173c2d;border:0;border-radius:10px;min-height:55px;padding:6px 3px;white-space:nowrap;}
+.fuel-plan-week button strong{font-size:14px;}.fuel-plan-week button span{font-size:12px;}
+.fuel-plan-week button.selected,.fuel-plan-view button[aria-pressed="true"]{background:linear-gradient(135deg,#127741,#155f37);color:white;}
+.fuel-plan-view{display:flex;flex:0 0 auto;gap:2px;background:#f5f7ed;border:1px solid #dce3d7;border-radius:12px;padding:4px;}
+.fuel-plan-view button{color:#154d30;background:transparent;border:0;border-radius:8px;font-weight:700;padding:10px 15px;min-height:40px;}
+.fuel-plan-mobile-date{display:none;}
+.fuel-plan-change{position:relative;margin:0;flex:none;z-index:5;}
+.fuel-plan-change>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 14px;border:1px solid #b9cbbb;border-radius:12px;background:#fffdfa;color:#17492d;font-weight:750;list-style:none;}
+.fuel-plan-screen summary::-webkit-details-marker{display:none;}
+.fuel-change-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(290px,80vw);background:#fffefa;border:1px solid #dce3d8;box-shadow:0 12px 30px #082e201e;padding:14px;display:grid;gap:8px;border-radius:15px;}
+.fuel-change-menu label{display:grid;gap:6px;font-size:13px;}.fuel-change-menu input{width:100%;border:1px solid #b9cbbb;border-radius:9px;padding:10px;background:white;color:#193b2b;}
+.fuel-change-menu button,.fuel-plan-empty button,.fuel-meal-extra button{background:#16663c;color:#fff;border:0;border-radius:10px;min-height:44px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+.fuel-change-menu p{font-size:12px;color:#56695e;line-height:1.4;margin:0;}
+.fuel-plan-day{margin:0;}.fuel-plan-day>h2{font-family:inherit;font-size:20px;margin:0 0 12px;font-weight:800;}
+.fuel-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start;}
+.fuel-plan-meal{display:grid;grid-template-columns:minmax(100px,.85fr) minmax(0,1.2fr);align-items:center;gap:8px;border:1px solid #efe9dc80;border-radius:24px;padding:clamp(15px,1.8vw,24px) clamp(13px,1.5vw,20px);min-height:214px;align-self:stretch;background:#fcf5e3;}
+.fuel-plan-meal.lunch{background:#edf7e4;}.fuel-plan-meal.snack{background:#fdf0e4;}.fuel-plan-meal.dinner{background:#e7f4fa;}
+.fuel-meal-art{align-self:center;display:flex;justify-content:center;align-items:center;}.fuel-meal-art img{display:block;width:100%;max-width:205px;height:auto;aspect-ratio:1.08;object-fit:contain;}
+.fuel-meal-copy{align-self:center;}.fuel-meal-copy h3{font-family:inherit!important;display:flex;align-items:center;gap:8px;color:#082f20;font-weight:800;font-size:clamp(18px,2vw,25px);letter-spacing:-.04em;line-height:1.2;margin:0 0 8px;}
+.fuel-meal-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:33px;height:33px;border-radius:11px;color:#b56d00;background:#fff0bc;}.lunch .fuel-meal-icon{background:#d7f2c4;color:#226c26;}.snack .fuel-meal-icon{background:#ffe4c6;color:#ad570e;}.dinner .fuel-meal-icon{background:#cce9fa;color:#116eaa;}
+.fuel-meal-copy p.fuel-meal-name{margin:0 0 8px;font-size:clamp(16px,1.6vw,20px);line-height:1.3;overflow-wrap:anywhere;color:#182d23;}
+.fuel-meal-time{display:flex;align-items:center;gap:5px;font-size:14px;color:#235a42;margin:0 0 11px;}
+.fuel-meal-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;}
+.fuel-meal-action{max-width:100%;margin:0;}.fuel-meal-action[open]{flex:1 1 100%;width:100%;}
+.fuel-meal-action summary{display:inline-flex;align-items:center;gap:5px;list-style:none;color:#125334;font-weight:750;border:1px solid #e3e7dc;background:#fffef8;border-radius:24px;padding:8px 11px;min-height:40px;box-shadow:0 2px 5px #1834210a;white-space:nowrap;font-size:13px;}
+.fuel-custom-action summary{background:#f3fae9;border-color:#c3e3b7;}
+.fuel-meal-extra{margin-top:10px;padding:12px;border-radius:12px;background:#fffefa;border:1px solid #e6e7dc;font-size:13px;line-height:1.5;overflow-wrap:anywhere;}
+.fuel-meal-extra p{font-size:13px;margin:0 0 10px;}.fuel-meal-extra label{display:block;font-weight:700;font-size:13px;margin-bottom:5px;}.fuel-meal-extra input,.fuel-meal-extra select{width:100%;max-width:100%;border:1px solid #b8cbbb;border-radius:8px;background:#fff;color:#163d2a;padding:10px 8px;font:inherit;}.fuel-meal-extra input{margin-bottom:8px;}.fuel-meal-extra h4{font:inherit;font-weight:800;margin:10px 0 4px;}.fuel-meal-extra ul,.fuel-meal-extra ol{margin:0 0 10px;padding-left:20px;}.fuel-meal-extra li{margin-bottom:4px;}
+.fuel-meal-allergens{color:#62523c;font-size:11px!important;margin:8px 0 0;line-height:1.4;}
+.fuel-plan-safety{display:flex;align-items:flex-start;gap:10px;background:linear-gradient(90deg,#eef8e6,#e3f6d7);border-radius:15px;padding:14px 17px;color:#174b2c;line-height:1.45;font-size:13px;}.fuel-plan-safety>svg{flex:none;margin-top:1px;}.fuel-plan-safety p{margin:4px 0 0;font-size:13px;}.fuel-plan-safety details{margin-top:6px;}.fuel-plan-safety summary{font-size:12px;text-decoration:underline;}.fuel-plan-safety strong{font-size:14px;}
+.fuel-plan-empty{background:#f1f7e9;border-radius:24px;padding:32px 24px;display:grid;justify-items:start;gap:12px;}.fuel-plan-empty h2{font-family:inherit;font-weight:800;font-size:25px;margin:0;}.fuel-plan-empty p{margin:0;color:#3b5948;}.fuel-plan-empty a{color:#0c6134;text-decoration:underline;}
+@media(max-width:1150px){.fuel-plan-toolbar{gap:10px}.fuel-plan-week{flex-basis:100%;}.fuel-plan-view{margin-left:auto}.fuel-plan-meal{grid-template-columns:minmax(80px,.7fr) minmax(0,1.25fr);padding:15px 12px;min-height:200px}.fuel-meal-action summary{padding:7px 9px}}
+@media(max-width:850px){.fuel-plan-hero{min-height:120px}.fuel-plan-hero-art{max-height:160px}.fuel-plan-grid{gap:10px}.fuel-plan-meal{border-radius:19px;grid-template-columns:minmax(76px,.65fr) minmax(0,1.1fr);}.fuel-plan-hero h1{font-size:clamp(34px,5vw,52px)!important}.fuel-page:has(.fuel-plan-hero) .fuel-tabs button{font-size:13px;}}
+@media(max-width:650px){.fuel-page:has(.fuel-plan-hero) .guidance-wrap{padding:12px 14px 20px;}.fuel-plan-hero{grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr);min-height:100px;margin-bottom:12px;gap:0;}.fuel-plan-kicker{font-size:12px;padding:5px 10px;margin-bottom:5px;}.fuel-plan-hero h1{font-size:36px!important;}.fuel-plan-hero p{font-size:13px;}.fuel-plan-hero p.fuel-plan-draft{font-size:10px;margin-top:5px;}.fuel-plan-hero-art{max-height:110px;width:112%;}.fuel-page:has(.fuel-plan-hero) .fuel-tabs{display:flex;overflow-x:auto;gap:6px;margin-bottom:15px;padding-bottom:4px;scrollbar-width:thin;}.fuel-page:has(.fuel-plan-hero) .fuel-tabs button{flex:1 0 auto;min-height:42px;padding:7px 13px;}.fuel-plan-screen{gap:13px;}.fuel-plan-week{display:none;}.fuel-plan-mobile-date{display:flex;align-items:center;justify-content:space-between;flex:1 1 100%;gap:10px;}.fuel-plan-mobile-date button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #e0e6db;background:#fffefa;border-radius:50%;color:#155333;padding:0;}.fuel-plan-mobile-date strong{color:white;background:#16663c;min-width:155px;text-align:center;padding:11px 15px;border-radius:12px;font-size:14px;}.fuel-plan-view{margin-left:0;flex:1;}.fuel-plan-view button{flex:1;min-height:38px;padding:8px 11px;}.fuel-plan-change>summary{min-height:48px;padding:8px 10px;}.fuel-plan-grid{grid-template-columns:1fr;gap:10px;}.fuel-plan-meal{grid-template-columns:minmax(70px,.55fr) minmax(0,1.25fr);min-height:135px;padding:12px 13px;gap:12px;}.fuel-meal-art img{max-width:120px;}.fuel-meal-copy h3{font-size:19px;margin-bottom:5px;}.fuel-meal-icon{width:27px;height:27px;}.fuel-meal-icon svg{width:17px;height:17px;}.fuel-meal-copy p.fuel-meal-name{font-size:15px;margin-bottom:6px;}.fuel-meal-time{font-size:12px;margin-bottom:7px;}.fuel-meal-action summary{min-height:40px;font-size:12px;}.fuel-meal-action summary svg{width:14px;}.fuel-plan-safety{padding:12px;font-size:12px;}.fuel-plan-safety p{font-size:12px;}.fuel-plan-day>h2{font-size:18px;}.fuel-meal-extra{padding:10px;}.fuel-plan-meal:has(.fuel-meal-action[open]){grid-template-columns:1fr;}.fuel-plan-meal:has(.fuel-meal-action[open]) .fuel-meal-art{display:none;}}
+@media(max-width:350px){.fuel-plan-meal{grid-template-columns:70px minmax(0,1fr);gap:7px;padding:10px;}.fuel-meal-actions{gap:4px;}.fuel-plan-view button{padding:8px;}.fuel-plan-change>summary{font-size:12px;}.fuel-plan-hero h1{font-size:32px!important;}}
+@media(max-width:650px){.fuel-plan-week{display:grid;flex-basis:100%;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden}.fuel-plan-week button strong{font-size:12px}.fuel-plan-week button span{font-size:10px}}
+.fuel-plan-meal:has(.fuel-recipe-action[open]){grid-template-columns:1fr}.fuel-plan-meal:has(.fuel-recipe-action[open])>.fuel-meal-art{display:none}.fuel-recipe{font-size:14px;line-height:1.5}.fuel-recipe h4{font-size:16px;margin:4px 0 12px}.fuel-recipe ul.fuel-recipe-ingredients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;list-style:none;padding:0;margin:0 0 8px}.fuel-recipe-ingredients li{display:flex;flex-direction:column;gap:2px;background:#f3f6ed;padding:8px 10px;border-radius:9px;margin:0}.fuel-recipe-ingredients strong{font-size:13px;color:#245b39}.fuel-recipe p.fuel-recipe-note{font-size:12px;color:#59705f;margin-bottom:18px}.fuel-recipe ol.fuel-recipe-steps{counter-reset:cook-step;list-style:none;padding:0;margin:0}.fuel-recipe-steps li{counter-increment:cook-step;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:9px;padding:10px 0;margin:0;border-bottom:1px solid #e6ecdf;font-size:14px;line-height:1.5}.fuel-recipe-steps li:before{content:counter(cook-step);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#dfefd5;color:#155831;font-weight:800}.fuel-recipe-ready{display:block;margin-top:14px;padding:10px;border-radius:9px;background:#e6f3dc;color:#16572f;text-align:center}
+.fuel-recipe-trigger{display:inline-flex;align-items:center;gap:5px;color:#125334;font-weight:750!important;border:1px solid #e3e7dc;background:#fffef8;border-radius:24px;padding:8px 11px;min-height:40px;box-shadow:0 2px 5px #1834210a;white-space:nowrap;font-size:13px!important}.fuel-recipe-dialog{position:fixed;width:min(620px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:90dvh;margin:auto;padding:0;border:1px solid #dce5d6;border-radius:20px;background:#fffefa;color:#163d2a;box-shadow:0 20px 70px #0a211a55;overflow:hidden}.fuel-recipe-dialog[open]{display:flex;flex-direction:column}.fuel-recipe-dialog::backdrop{background:#09281b88;backdrop-filter:blur(3px)}.fuel-recipe-dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:20px 22px 15px;border-bottom:1px solid #e3e9dc;flex:none}.fuel-recipe-dialog-header h2{font:inherit;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.025em;margin:0 0 5px;overflow-wrap:anywhere}.fuel-recipe-dialog-header p{font-size:13px;margin:0;color:#526f5b}.fuel-recipe-dialog-header button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #dce5d6;border-radius:50%;background:#f2f7ec;color:#194b2c;padding:0}.fuel-recipe-dialog-body{overflow-y:auto;overscroll-behavior:contain;padding:18px 22px 22px;min-height:0}.fuel-recipe-dialog :focus-visible{outline:3px solid #64a75a;outline-offset:2px}@media(max-width:650px){.fuel-recipe-dialog{max-height:92dvh;border-radius:16px}.fuel-recipe-dialog-header{padding:16px}.fuel-recipe-dialog-header h2{font-size:20px}.fuel-recipe-dialog-body{padding:16px}}
+
+/* MY MEALS WATER V2 */
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-copy p.fuel-meal-name{
+font-size:clamp(19px,1.7vw,25px)!important;
+font-weight:800!important;
+line-height:1.24;
+color:#083d28!important;
+overflow-wrap:anywhere;
+}
+.fuel-plan-screen .fuel-plan-meal:not(:has(.fuel-meal-action[open])){
+grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);
+}
+.fuel-plan-screen .fuel-meal-art img{max-width:145px;}
+.fuel-plan-screen .fuel-meals-water{
+display:grid;
+grid-template-columns:44px minmax(0,1fr) 46px 46px;
+align-items:center;
+gap:10px;
+padding:12px 14px;
+border:1px solid #d6e8ee;
+border-radius:18px;
+background:#e8f5fb;
+color:#124155;
+}
+.fuel-meals-water .fuel-water-icon{
+display:grid;place-items:center;width:44px;height:44px;
+background:#d0eaf7;border-radius:13px;color:#176a96;
+}
+.fuel-meals-water strong,.fuel-meals-water span{display:block;}
+.fuel-meals-water strong{font-size:17px;}
+.fuel-meals-water span{font-size:14px;}
+.fuel-plan-screen .fuel-meals-water button{
+width:46px;height:46px;min-height:46px;padding:0;
+border-radius:13px;background:white;color:#175c7e;
+border:1px solid #bedce9;font-size:25px;font-weight:750;
+}
+.fuel-plan-screen .fuel-meals-water button[aria-label="Add a glass"]{
+background:#1477a2;color:white;
+}
+.fuel-meals-water button:disabled{opacity:.45;}
+.fuel-meals-water small{grid-column:1/-1;font-size:12px;}
+@media(max-width:650px){
+.fuel-plan-screen .fuel-meal-art img{max-width:105px;}
+.fuel-plan-screen .fuel-meals-water{gap:7px;padding:10px;}
+.fuel-meals-water strong{font-size:15px;}
+}
+
+/* ATKIND_MEALS_SPACIOUS_V3: My Meals only. */
+.fuel-page:has(.fuel-plan-screen){container-name:atkind-meals;container-type:inline-size;background:#faf7f2;}
+.fuel-page:has(.fuel-plan-screen) .guidance-wrap{display:flex;flex-direction:column;gap:clamp(16px,1.7vw,24px);}
+.fuel-page:has(.fuel-plan-screen) .fuel-tabs{order:-40;margin:0!important;}
+.fuel-page:has(.fuel-plan-screen) .fuel-plan-hero{order:-30;margin:0!important;min-height:0;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;overflow:hidden;}
+.fuel-page:has(.fuel-plan-screen) :is(.guidance-error,.guidance-status){order:-25;grid-column:1/-1;}
+.fuel-page:has(.fuel-plan-screen) .fuel-plan-hero h1{font-size:clamp(34px,4.1vw,62px)!important;line-height:1.05;letter-spacing:-.045em;font-weight:850;}
+.fuel-page:has(.fuel-plan-screen) .fuel-plan-hero .fuel-plan-hero-copy{padding:4px 0;}
+.fuel-page:has(.fuel-plan-screen) .fuel-plan-hero p{font-size:clamp(14px,1.45vw,20px);line-height:1.35;}
+.fuel-page:has(.fuel-plan-screen) .fuel-plan-hero .fuel-plan-draft{font-size:clamp(11px,1.1vw,14px);line-height:1.45;}
+.fuel-page:has(.fuel-plan-screen) .fuel-plan-hero-art{width:100%;max-height:146px;object-fit:contain;}
+/* In the normal layout the two utility cards are children of the meal view. */
+.guidance-page.fuel-page .fuel-plan-screen{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,1.8vw,26px);align-items:stretch;}
+.guidance-page.fuel-page .fuel-plan-screen > *{min-width:0;grid-column:1/-1;}
+/* Some versions render Food Left beside FuelPlanVisual rather than inside it. */
+.fuel-page .guidance-wrap:has(.fuel-plan-screen):has([data-atkind-food-left-v3]):not(:has(.fuel-plan-screen [data-atkind-food-left-v3])){display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen):has([data-atkind-food-left-v3]):not(:has(.fuel-plan-screen [data-atkind-food-left-v3])) .fuel-plan-screen{display:contents;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen):has([data-atkind-food-left-v3]):not(:has(.fuel-plan-screen [data-atkind-food-left-v3])) > :has(> .fuel-plan-screen){display:contents;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen):has([data-atkind-food-left-v3]):not(:has(.fuel-plan-screen [data-atkind-food-left-v3])) > *{min-width:0;grid-column:1/-1;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) :is([data-atkind-food-left-v3],.fuel-meals-water){margin:0!important;min-width:0;width:100%;box-sizing:border-box;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-food-left-v3]{order:-21;grid-column:1/-1;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) .fuel-meals-water{order:-20;grid-column:1/-1;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) > :has([data-atkind-food-left-v3]):not(:has(.fuel-plan-screen)),
+.fuel-page .fuel-plan-screen > :has([data-atkind-food-left-v3]){order:-21;grid-column:1/-1;min-width:0;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) .fuel-plan-toolbar{order:-10;grid-column:1/-1;margin:0!important;gap:14px;display:flex;align-items:center;flex-wrap:wrap;}
+/* Compact Food Left, using the actual status, estimate and action. */
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-food-left-v3]{
+  --stock-art:76px;position:relative;min-height:138px;max-width:none;
+  padding:16px 16px 16px calc(var(--stock-art) + 27px)!important;
+  background-color:#f2f8eb!important;
+  background-image:url('/images/fuel-meals-spacious/basket.webp')!important;
+  background-repeat:no-repeat!important;background-position:12px center!important;background-size:var(--stock-art) auto!important;
+  border:1px solid #d7e5cc!important;border-radius:22px!important;box-shadow:none!important;
+}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-food-left-v3] :is(h2,h3,h4){font-family:inherit!important;font-weight:800;letter-spacing:-.025em;font-size:clamp(18px,1.65vw,24px);line-height:1.15;margin-block:0 6px;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-food-left-v3] > :is(div,header,footer){min-width:0;flex-wrap:wrap;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-food-left-v3] :is(p,small){font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-food-left-v3] :is(progress,[role='progressbar']){width:100%;max-width:100%;border-radius:999px;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-stock-check-v3]{min-height:44px;padding:9px 14px!important;border-radius:12px!important;background:#0b6939!important;color:#fff!important;font-size:13px!important;font-weight:750;white-space:normal;max-width:100%;}
+.fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-food-left-v3] progress{overflow:hidden;}
+.fuel-page [data-atkind-food-left-v3] progress::-webkit-progress-bar{border-radius:999px;background:#dce8d6;}
+.fuel-page [data-atkind-food-left-v3] progress::-webkit-progress-value{border-radius:999px;}
+/* Water Today is real shared hydration state, not a separate tracker. */
+.guidance-page.fuel-page .guidance-wrap:has(.fuel-plan-screen) .fuel-meals-water{display:grid!important;grid-template-columns:clamp(50px,5.8vw,82px) minmax(0,1fr) 44px 44px;gap:10px;align-content:center;align-items:center;min-height:138px;padding:14px 16px!important;border:1px solid #cce6f1!important;border-radius:22px!important;background:#e6f5fd!important;color:#103c4c!important;}
+.fuel-page .fuel-meals-water :is(.fuel-water-icon,.fuel-meals-water-icon){display:block!important;width:100%!important;height:86px!important;background:transparent url('/images/fuel-meals-spacious/water.webp') center/contain no-repeat!important;border:0!important;border-radius:0!important;}
+.fuel-page .fuel-meals-water :is(.fuel-water-icon,.fuel-meals-water-icon) > svg{visibility:hidden;}
+.fuel-page .fuel-meals-water strong{display:block;font-size:clamp(18px,1.7vw,25px)!important;line-height:1.16;letter-spacing:-.025em;font-weight:800;}
+.fuel-page .fuel-meals-water span{display:block;font-size:14px!important;line-height:1.4;margin-top:5px;}
+.guidance-page.fuel-page .fuel-meals-water button{display:grid!important;place-items:center;width:44px!important;min-width:44px;height:44px!important;min-height:44px!important;border-radius:12px!important;padding:0!important;background:#f8fcff!important;color:#1679a7!important;border:1px solid #b8ddeb!important;font-size:24px!important;font-weight:800;}
+.guidance-page.fuel-page .fuel-meals-water button[aria-label='Add a glass']{background:#0b6939!important;color:#fff!important;border-color:#0b6939!important;}
+.fuel-page .fuel-meals-water button:disabled{opacity:.48;}
+.fuel-page .fuel-meals-water small{grid-column:1/-1;font-size:12px;line-height:1.4;}
+/* Meals are the hero. Keep the labels secondary to the actual dish names. */
+.guidance-page.fuel-page .fuel-plan-screen .fuel-plan-day > h2{font-family:inherit!important;font-size:clamp(22px,2.3vw,30px)!important;font-weight:800;letter-spacing:-.035em;margin:0 0 14px;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-plan-grid{grid-template-columns:minmax(0,1fr);gap:clamp(14px,1.6vw,22px);align-items:stretch;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-plan-meal{min-height:0;gap:14px;border-radius:23px;padding:18px 16px;grid-template-columns:minmax(75px,.72fr) minmax(0,1.45fr);align-items:center;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-copy{padding-left:12px;border-left:1px solid #557c3d25;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-copy h3{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 10px 3px 3px;border-radius:999px;font-size:clamp(14px,1.2vw,18px)!important;letter-spacing:-.02em;line-height:1.2;background:#f5e9c3;margin:0 0 9px;}
+.guidance-page.fuel-page .fuel-plan-screen .lunch .fuel-meal-copy h3{background:#d9efc9;}.guidance-page.fuel-page .fuel-plan-screen .snack .fuel-meal-copy h3{background:#fbe2c8;}.guidance-page.fuel-page .fuel-plan-screen .dinner .fuel-meal-copy h3{background:#cce8f6;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-copy .fuel-meal-icon{width:28px;height:28px;border-radius:50%;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-copy p.fuel-meal-name{font-size:clamp(19px,2vw,28px)!important;font-weight:800!important;letter-spacing:-.03em;line-height:1.18!important;color:#092f22!important;margin:0 0 8px!important;overflow-wrap:anywhere;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-art img{width:100%;height:auto;max-width:158px;max-height:178px;object-fit:contain;mix-blend-mode:multiply;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-time{margin:0 0 13px;font-size:14px;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-action summary{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-size:12px!important;font-weight:750;white-space:normal;padding:9px 10px!important;line-height:1.2;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-actions > .fuel-meal-action:first-child > summary{background:#0b6939!important;color:white!important;border-color:#0b6939!important;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-allergens{font-size:12px!important;line-height:1.4;margin-top:8px;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-plan-meal:has(.fuel-meal-action[open]){grid-template-columns:minmax(0,1fr)!important;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-plan-meal:has(.fuel-meal-action[open]) .fuel-meal-art{display:none!important;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-plan-meal:has(.fuel-meal-action[open]) .fuel-meal-copy{border-left:0;padding-left:0;}
+.guidance-page.fuel-page .fuel-plan-screen .fuel-meal-action[open] .fuel-meal-extra{width:100%;}
+@container atkind-meals (min-width:800px){
+ .guidance-page.fuel-page .fuel-plan-screen,
+ .fuel-page .guidance-wrap:has(.fuel-plan-screen):has([data-atkind-food-left-v3]):not(:has(.fuel-plan-screen [data-atkind-food-left-v3])){grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);}
+ .fuel-page .fuel-plan-screen:has([data-atkind-food-left-v3]):has(.fuel-meals-water) > :is([data-atkind-food-left-v3],:has([data-atkind-food-left-v3])){grid-column:1;}
+ .fuel-page .fuel-plan-screen:has([data-atkind-food-left-v3]):has(.fuel-meals-water) > .fuel-meals-water{grid-column:2;}
+ .fuel-page .guidance-wrap:has(.fuel-plan-screen):has([data-atkind-food-left-v3]):has(.fuel-meals-water):not(:has(.fuel-plan-screen [data-atkind-food-left-v3])) > :is([data-atkind-food-left-v3],:has([data-atkind-food-left-v3])):not(:has(.fuel-plan-screen)){grid-column:1;}
+ .fuel-page .guidance-wrap:has(.fuel-plan-screen):has([data-atkind-food-left-v3]):has(.fuel-meals-water):not(:has(.fuel-plan-screen [data-atkind-food-left-v3])) > :has(> .fuel-plan-screen) > :is([data-atkind-food-left-v3],:has([data-atkind-food-left-v3])):not(.fuel-plan-screen){grid-column:1;}
+ .fuel-page .guidance-wrap:has(.fuel-plan-screen):has([data-atkind-food-left-v3]):not(:has(.fuel-plan-screen [data-atkind-food-left-v3])) .fuel-plan-screen > .fuel-meals-water{grid-column:2;}
+ .guidance-page.fuel-page .fuel-plan-screen .fuel-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .guidance-page.fuel-page .fuel-plan-screen .fuel-plan-meal{min-height:182px;}
+ .fuel-page .guidance-wrap:has(.fuel-plan-screen) .fuel-plan-toolbar .fuel-plan-week{flex:1 1 0;}
+}
+@container atkind-meals (max-width:480px){
+ .fuel-page:has(.fuel-plan-screen) .guidance-wrap{gap:16px;}
+ .fuel-page:has(.fuel-plan-screen) .fuel-plan-hero{grid-template-columns:minmax(0,1.4fr) minmax(0,.85fr);}
+ .fuel-page:has(.fuel-plan-screen) .fuel-plan-hero-art{max-height:104px;}
+ .fuel-page:has(.fuel-plan-screen) .fuel-plan-hero h1{font-size:34px!important;}
+ .fuel-page .guidance-wrap:has(.fuel-plan-screen) [data-atkind-food-left-v3]{--stock-art:57px;padding:14px 12px 14px 76px!important;background-position:8px center!important;min-height:0;}
+ .guidance-page.fuel-page .guidance-wrap:has(.fuel-plan-screen) .fuel-meals-water{grid-template-columns:50px minmax(0,1fr) 44px 44px;gap:8px;padding:12px!important;min-height:92px;}
+ .fuel-page .fuel-meals-water :is(.fuel-water-icon,.fuel-meals-water-icon){height:62px!important;}
+ .guidance-page.fuel-page .fuel-plan-screen .fuel-plan-meal{padding:13px 12px;gap:10px;grid-template-columns:minmax(64px,.65fr) minmax(0,1.55fr);}
+ .guidance-page.fuel-page .fuel-plan-screen .fuel-meal-copy{padding-left:10px;}
+ .guidance-page.fuel-page .fuel-plan-screen .fuel-meal-copy p.fuel-meal-name{font-size:19px!important;}
+ .guidance-page.fuel-page .fuel-plan-screen .fuel-meal-art img{max-width:112px;}
+ .guidance-page.fuel-page .fuel-plan-screen .fuel-plan-toolbar{gap:9px;}
+}
+/* END ATKIND_MEALS_SPACIOUS_V3 */

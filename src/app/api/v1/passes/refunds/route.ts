@@ -12,8 +12,8 @@ export async function POST(request: NextRequest) {
   const { user } = await verifiedUser();
   if (!user) return jsonError('Sign in to request a refund.', 401);
   let admin;
-  try { admin = adminDb(); } catch { return jsonError('Refund requests are temporarily unavailable.', 503); }
+  try { admin = adminDb(); } catch { return jsonError("Refund requests are not working right now.", 503); }
   const { data, error } = await admin.rpc('v1_pass_refund_request', { p_user: user.id, p_order: parsed.data.orderId, p_reason: parsed.data.reason });
-  if (error) return jsonError('This order is not eligible for a new refund request.', 409);
+  if (error) return jsonError("This order is not allowed for a new refund request.", 409);
   return NextResponse.json({ orderId: parsed.data.orderId, refundState: data }, { headers: { 'cache-control': 'no-store' } });
 }

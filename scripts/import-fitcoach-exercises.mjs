@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createClient} from '@supabase/supabase-js';
+const folder='integrations/fitcoach-exercise-library/v1';
+const source=fs.readFileSync(folder+'/exercises.json','utf8'),catalogue=JSON.parse(source);
+if(catalogue.status!=='draft_not_approved'||new Set(catalogue.exercises.map(e=>e.id)).size!==catalogue.exercises.length)throw Error('Invalid draft catalogue.');
+const env=Object.fromEntries(fs.readFileSync('.env.local','utf8').split(/\r?\n/).filter(l=>l&&!l.startsWith('#')).map(l=>{const i=l.indexOf('=');return [l.slice(0,i),l.slice(i+1)]}));
+if(env.NEXT_PUBLIC_SUPABASE_URL!=='http://127.0.0.1:54321')throw Error('Only the approved local Atkind database is permitted.');
+const db=createClient(env.NEXT_PUBLIC_SUPABASE_URL,env.SUPABASE_SECRET_KEY,{auth:{persistSession:false}});
+const {data,error}=await db.rpc('v2_fit_import_exercises',{p_version:catalogue.catalogueVersion,p_rows:catalogue.exercises});
+if(error)throw Error('Draft import failed: '+error.message);
+fs.mkdirSync('evidence/fitcoach-exercises',{recursive:true});
+const manifest={...data,sourceSha256:createHash('sha256').update(source).digest('hex'),importedAt:new Date().toISOString(),productionDatabaseModified:false};
+fs.writeFileSync('evidence/fitcoach-exercises/import.json',JSON.stringify(manifest,null,2)+'\n');console.log(JSON.stringify(manifest));

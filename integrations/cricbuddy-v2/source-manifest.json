@@ -1,0 +1,260 @@
+{
+  "repository": "https://github.com/Ayushant/cricket",
+  "commit": "34f2917362dd29895ac6e127c1063523739bd03b",
+  "branch": "atkind-sso-local",
+  "unchangedPublicAssets": [
+    {
+      "file": "public/audio-capture.js",
+      "sha256": "8bc1fa1762ae5b7bc163d95d6fe17d7a612e135fca4bac761929fae199460837",
+      "unchanged": true
+    },
+    {
+      "file": "public/coach-data.js",
+      "sha256": "66ab0aeba69707cc6c3b7759ce2fd7bb2c90bf979d5162a7aadc82b55197abcc",
+      "unchanged": true
+    },
+    {
+      "file": "public/coach.svg",
+      "sha256": "96a4cdc30bca454786bcd3d8cdd646387480e0955cdbf9f0a261c0f12b029b5b",
+      "unchanged": true
+    },
+    {
+      "file": "public/icon-192.png",
+      "sha256": "6faa8e8722a8df067f47574fdc2f4abcbd0a9f8ea5e9b021a40686573242d63a",
+      "unchanged": true
+    },
+    {
+      "file": "public/icon-512.png",
+      "sha256": "f4c62cb433ba14e5e762af6bbb79ad14af2bd08721b1d777cf543a25fbf51aa4",
+      "unchanged": true
+    },
+    {
+      "file": "public/icon-maskable.png",
+      "sha256": "0f15e845f4ae96b46e4963bdccc9e2966c38d785e896ae2a25c9b429e7c6fe54",
+      "unchanged": true
+    },
+    {
+      "file": "public/icon.svg",
+      "sha256": "aa00fcaab79d2747a25d158bbc3658c2bf259d51c02c8006b74e8d97435189d9",
+      "unchanged": true
+    },
+    {
+      "file": "public/index.html",
+      "sha256": "ac9b749c5cfbfba656e920fbbdc8539f93ecdd9626cd73149eed5fc23febb44b",
+      "unchanged": true
+    },
+    {
+      "file": "public/manifest.webmanifest",
+      "sha256": "0b04cffa23a2ff4f2853ab8666c9eecaaa75c47db0f32bfd25002889b159f234",
+      "unchanged": true
+    },
+    {
+      "file": "public/premium-welcome.js",
+      "sha256": "08bf654e9f8c444edf3f1c36c7d97f12520271710184da6a23e29d1a7c27d650",
+      "unchanged": true
+    },
+    {
+      "file": "public/stadium.svg",
+      "sha256": "4bd96530f1c85e15d009be668713de2b4debbc6890ff4adf13eb2d02fcab329f",
+      "unchanged": true
+    },
+    {
+      "file": "public/state.js",
+      "sha256": "41b77fabdea0ce941b422f2ab173aed16b84b47f45e66b525d93fd3489aa7eee",
+      "unchanged": true
+    },
+    {
+      "file": "public/streaming-voice.js",
+      "sha256": "8cd5fa9fc0ba0d987780332f10a8f0a8e8a80298c945d4f54b500a9cc1b3b5e6",
+      "unchanged": true
+    },
+    {
+      "file": "public/style.css",
+      "sha256": "4ecf7babea3c7c6c226da8ce7a73aa5764047873daea062cefd16844ee7519b9",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-bowler.mp3",
+      "sha256": "e84d837df5a8aeefb300685dc265a23a2649bf9a27f18ee303f4746eab5158d0",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-clarify.mp3",
+      "sha256": "a0f67059bbc0781f55e465a4ec95c79f2a11f04c03f516db240bfaab0d97c063",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-field.mp3",
+      "sha256": "e3303a849fd4bd9db8d92e57fd574f628ff4d5ce0fa7aa0454f09b46f2fb8aff",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-fitness.mp3",
+      "sha256": "54ee0b56a15213b6e9aadb35e80263b0b3c884eecf9f74df81edd346703d685a",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-full.mp3",
+      "sha256": "e017b1d020c5a0b55ebc740287ff64f26a41cc965e2da3daadb5f6bf7c58bc86",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-gear.mp3",
+      "sha256": "fe0da4dac624f90bf10ac0945971adcb4d374b15a585d20a6e82fad1a1515d1f",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-injury.mp3",
+      "sha256": "d6e7ae9074885bf1f2a9411f757c1d43126558237d0114de3463a8333a56dbba",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-leather.mp3",
+      "sha256": "0620963776eae92028ea7aee3674b36cf24c388063adb1c7434f16638fe51906",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-match.mp3",
+      "sha256": "b638b2408d77b28ec4d22d203da7f865f1d39d47dc5e417f70fcb892ae6a4fe1",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-opening.mp3",
+      "sha256": "7deaad8ad4069325311d104acb23967d577f5bfc75ef503c4ca897994baa34d8",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-plan.mp3",
+      "sha256": "46f219a53fbcd228868c122184c82043db11f3b8f7c667bbce0d8faff6b86fc1",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-pressure.mp3",
+      "sha256": "3042a545efdd9bbd39f1b62ee0f34adb510b273932807d9afe63d605f428186e",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-redirect.mp3",
+      "sha256": "a39997305c3517e519e17f0e9c3b227f9d58d47167268381fbf0eb7466e59935",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-returning.mp3",
+      "sha256": "3e0ae413154f6f14147fea7875e18e06b4abea1c9ae08349b0e77f90a733c3df",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-short.mp3",
+      "sha256": "75513b3db31036878f1a3abc424ec60876823b2419a13d74c7690c0cd1fde707",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-specify.mp3",
+      "sha256": "6e9ac9aaa139cbe95522320cb1fbf7d0e68a792b5b4afeff28acd9a1e7f046a0",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/en-tennis.mp3",
+      "sha256": "5a980e73d8e9c220da44ed4da6a64686bf4d5e9878adca9a53bd126496be4c97",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-bowler.mp3",
+      "sha256": "c72036bf746361c574edd70b497df07ec687833ad6092125562f041ecefb304b",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-clarify.mp3",
+      "sha256": "9b2658754ee47c5848b38dafc3a6299d8f91ae3fc8957848bd88c10ee32f4c7e",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-field.mp3",
+      "sha256": "57712969f1b763223fc521ec592290e8fd19fd91dd6c8adaffd3746bdc31679d",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-fitness.mp3",
+      "sha256": "2d31f0406ffd8dbeaf3180284c29e5921888d4167e6beeb2f6bc8daa34083e83",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-full.mp3",
+      "sha256": "864ea13f66b3285bf8856a356c56f579caf2a19b1fc3968fc28b915e9a9ec9fb",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-gear.mp3",
+      "sha256": "585130bad03f225c9190a8558375892bf0e61a354d0e582c00e085c9640f9bbe",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-injury.mp3",
+      "sha256": "fea20f921ee78e486c95b35fcb289c6e3642bc5934bc6e7997cd0ea6d8b9bcd5",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-leather.mp3",
+      "sha256": "af61c20578b3a0532738512f8a24ea1be944560f80884c9822a6b54f17fd4c83",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-match.mp3",
+      "sha256": "b1c67896109052fe3e99d9c7d778989da061fc66f093b3e752c70c03f87cb600",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-opening.mp3",
+      "sha256": "63a61ba1c643d688579a036bff1eca7206249a4f0a8638cd0b7231826c1b2ac2",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-plan.mp3",
+      "sha256": "555ed353ab5fbe7b8c55f4fbdf6a8be3a3548d5fe2b639236e9cb8d1fb1dafde",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-pressure.mp3",
+      "sha256": "20c2a86bebec280411c55379c3fab776b2dba625b9052ec6281d9ca168dd8255",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-redirect.mp3",
+      "sha256": "46722310e4f01268f009b2f356f8cec38f3e34a9339f2b08591111d832700e9e",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-returning.mp3",
+      "sha256": "01d4bce4dccf56858e8c0fba1aabb576d52cb70c85551dd292ae1b048440afb5",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-short.mp3",
+      "sha256": "d925823ebcf59a491e25f07faecd5a0fd62c4eefc68d7345c6d295a1131e0930",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-specify.mp3",
+      "sha256": "4cb902180b6c14001104f8ad454aa304c9843ce0f4e9d2c8c2cd87d5d85372af",
+      "unchanged": true
+    },
+    {
+      "file": "public/voice/hi-tennis.mp3",
+      "sha256": "94359d4ef366d801b69b5584aead850b7ea1305b108f9440b4e4bff7221f5b8b",
+      "unchanged": true
+    },
+    {
+      "file": "public/welcome-illustration.js",
+      "sha256": "0b588c2e73dff4330e943772227785e0ee57a43f0a1837572b27aba499fd5bdc",
+      "unchanged": true
+    }
+  ],
+  "embeddedArtwork": {
+    "premiumProfileArt": "0acf60527b47082486d296859c6d86ff6e31282ed8dee1ee707fe65b087a3529",
+    "premiumHomeArt": "0f74b16b60d0d63ed87653af4f26e63b1e54b149e834f5166a7e626ae7053c74",
+    "premiumTutorArt": "3a64ac29d266ea96f21be74df7584c2ac8a63809c0ae45786c77ba28d559a952",
+    "premiumAccountArt": "52e583a82c6b6cc027678178365c1aca53b14f09cdf1d327238b7367aaeb5434"
+  },
+  "sourceScreensPreserved": true,
+  "notes": "Authentication, owner-bound persistence, finite server-governed local AI testing and requested Atkind Home navigation were adapted. Production AI remains disabled. No CSS or artwork was replaced."
+}

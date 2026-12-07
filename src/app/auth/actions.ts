@@ -7,25 +7,20 @@ export type SignInState = {
   message: string;
 };
 
-function safeNext(raw:string){return raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\')?raw:'/club';}
-
 export async function sendLink(_previousState: SignInState, form:FormData): Promise<SignInState> {
   const email=String(form.get('email')||'').trim().toLowerCase();
-  const next=safeNext(String(form.get('next')||'/club'));
 
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return {status:'error',message:'Enter a valid email address and try again.'};
   }
 
   const origin=process.env.NEXT_PUBLIC_SITE_URL;
-  const db=await serverDb();
-  if(!db||!origin) {
-    return {status:'error',message:'Sign-in is not configured yet. Please try again later.'};
-  }
-
   try {
+    const db=await serverDb();
+    if(!db||!origin) {
+      return {status:'error',message:'Sign-in is not configured yet. Please try again later.'};
+    }
     const callback=new URL('/auth/callback',origin);
-    callback.searchParams.set('next',next);
     const {error}=await db.auth.signInWithOtp({
       email,
       options:{emailRedirectTo:callback.toString(),shouldCreateUser:true},
@@ -44,3 +39,22 @@ export async function sendLink(_previousState: SignInState, form:FormData): Prom
 }
 
 export async function signOut(){const db=await serverDb();await db?.auth.signOut();redirect('/');}
+
+export async function continueWithGoogle(): Promise<SignInState> {
+  const origin = process.env.NEXT_PUBLIC_SITE_URL;
+  let destination: string;
+  try {
+    const db = await serverDb();
+    if (!db || !origin) return { status: 'error', message: 'Sign-in is not configured yet. Please try again later.' };
+    const callback = new URL('/auth/callback', origin);
+    const { data, error } = await db.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: callback.toString(), skipBrowserRedirect: true },
+    });
+    if (error || !data.url) return { status: 'error', message: "Google sign-in is not available right now. Please try again or continue with email." };
+    destination = data.url;
+  } catch {
+    return { status: 'error', message: "Google sign-in is not available right now. Please try again or continue with email." };
+  }
+  redirect(destination);
+}

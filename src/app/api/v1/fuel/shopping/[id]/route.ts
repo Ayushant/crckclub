@@ -11,7 +11,7 @@ export async function PATCH(request:NextRequest,{params}:Params){
   const parsed=input.safeParse(await request.json().catch(()=>null));if(!parsed.success)return jsonError('Check the item details.',400);
   const context=await adultContext();if(isFailure(context))return context;
   const {data,error}=await context.admin.from('v1_fuel_shopping').update(parsed.data).eq('id',id).eq('user_id',context.userId).select('id,title,checked').maybeSingle();
-  if(error)return jsonError('Could not update the item.',503);if(!data)return jsonError('Item unavailable.',404);
+  if(error)return jsonError('Could not update the item.',503);if(!data)return jsonError("Item not available right now.",404);
   return NextResponse.json({item:data},{headers:privateHeaders});
 }
 export async function DELETE(request:NextRequest,{params}:Params){
@@ -19,6 +19,6 @@ export async function DELETE(request:NextRequest,{params}:Params){
   const {id}=await params;if(!z.uuid().safeParse(id).success)return jsonError('Invalid item.',400);
   const context=await adultContext();if(isFailure(context))return context;
   const {data,error}=await context.admin.from('v1_fuel_shopping').delete().eq('id',id).eq('user_id',context.userId).select('id').maybeSingle();
-  if(error)return jsonError('Could not remove the item.',503);if(!data)return jsonError('Item unavailable.',404);
+  if(error)return jsonError('Could not remove the item.',503);if(!data)return jsonError("Item not available right now.",404);
   return NextResponse.json({deleted:true},{headers:privateHeaders});
 }
